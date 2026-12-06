@@ -15,10 +15,12 @@ import { AGE_RANGE_LABELS, RELATIONSHIP_LABELS } from "@/lib/labels";
 import { deletePerson, updatePerson } from "@/lib/people";
 import { MAX_NOTES_LENGTH, toProfileValues, validateProfile, type ProfileErrors, type ProfileValues } from "@/lib/profile";
 import { MAX_NAME_LENGTH } from "@/lib/quickAdd";
-import type { Person } from "@/lib/types";
+import { countdownText, daysBetween, formatCalendarDate, nextYearly, toCalendarDate } from "@/lib/occasions";
+import type { PeopleList, Person } from "@/lib/types";
 import { AGE_RANGES } from "@/lib/types";
 import { updateAppData, useAppData } from "@/lib/useAppData";
 import { InterestsField } from "./InterestsField";
+import { OccasionsSection } from "./OccasionsSection";
 
 export function PersonProfile({ id }: { id: string }) {
   const data = useAppData();
@@ -39,10 +41,10 @@ export function PersonProfile({ id }: { id: string }) {
   }
 
   // `key` makes React start the form fresh if we ever switch to a different person.
-  return <ProfileForm key={person.id} person={person} />;
+  return <ProfileForm key={person.id} person={person} lists={data.lists} />;
 }
 
-function ProfileForm({ person }: { person: Person }) {
+function ProfileForm({ person, lists }: { person: Person; lists: PeopleList[] }) {
   const router = useRouter();
   // `saved` is what's currently stored; `values` is what's in the form. If they differ, there are unsaved edits.
   const [saved, setSaved] = useState<ProfileValues>(() => toProfileValues(person));
@@ -52,6 +54,9 @@ function ProfileForm({ person }: { person: Person }) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const hasChanges = JSON.stringify(values) !== JSON.stringify(saved);
+  const today = toCalendarDate(new Date());
+  const nextBirthday = nextYearly(person.birthday, today);
+  const daysToBirthday = daysBetween(today, nextBirthday);
 
   function set<K extends keyof ProfileValues>(field: K, value: ProfileValues[K]) {
     setValues((v) => ({ ...v, [field]: value }));
@@ -85,6 +90,15 @@ function ProfileForm({ person }: { person: Person }) {
         <h1 className="text-title font-semibold tracking-tight break-words">{saved.name}</h1>
         <p className="text-muted">
           {RELATIONSHIP_LABELS[person.relationship]} · Birthday {formatDayMonth(person.birthday, { withYear: true })}
+        </p>
+        <p className="mt-3 flex items-baseline gap-3">
+          <span className="text-heading font-semibold text-accent tabular-nums">
+            {daysToBirthday === 0 ? "Birthday today" : countdownText(daysToBirthday)}
+          </span>
+          <span className="text-small text-muted">
+            {formatCalendarDate(nextBirthday)}
+            {person.birthday.year !== undefined && ` · turns ${nextBirthday.year - person.birthday.year}`}
+          </span>
         </p>
       </header>
 
@@ -157,6 +171,8 @@ function ProfileForm({ person }: { person: Person }) {
           </p>
         </div>
       </form>
+
+      <OccasionsSection person={person} lists={lists} />
 
       <section className="flex flex-col gap-4 border-t border-line pt-8" aria-label="Delete">
         {confirmingDelete ? (

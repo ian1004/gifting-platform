@@ -4,7 +4,15 @@ import { ButtonLink } from "@/components/ui/Button";
 import { formatDayMonth } from "@/lib/dates";
 import { RELATIONSHIP_LABELS } from "@/lib/labels";
 import { sortByName } from "@/lib/profile";
+import { countdownText, daysBetween, nextYearly, toCalendarDate, type CalendarDate } from "@/lib/occasions";
+import type { Person } from "@/lib/types";
 import { useAppData } from "@/lib/useAppData";
+
+/** "In 6 days", highlighted in gold when it's 10 days or fewer (time to buy a gift). */
+function BirthdayCountdown({ person, today }: { person: Person; today: CalendarDate }) {
+  const days = daysBetween(today, nextYearly(person.birthday, today));
+  return <span className={days <= 10 ? "text-accent" : "text-muted/70"}>{countdownText(days)}</span>;
+}
 
 /** Everyone the user has added, A–Z. Each row opens that person's profile. */
 export function PeopleList() {
@@ -23,6 +31,7 @@ export function PeopleList() {
   }
 
   const people = sortByName(data.people);
+  const today = toCalendarDate(new Date());
 
   return (
     <div className="flex flex-col gap-6">
@@ -46,8 +55,9 @@ export function PeopleList() {
                 <span className="truncate text-heading font-semibold">{person.name}</span>
                 <span className="text-small text-muted">{RELATIONSHIP_LABELS[person.relationship]}</span>
               </span>
-              <span className="shrink-0 font-mono text-small text-muted tabular-nums">
-                {formatDayMonth(person.birthday)}
+              <span className="flex shrink-0 flex-col items-end font-mono text-small tabular-nums">
+                <span className="text-muted">{formatDayMonth(person.birthday)}</span>
+                <BirthdayCountdown person={person} today={today} />
               </span>
             </Link>
           </li>

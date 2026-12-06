@@ -19,6 +19,7 @@
   --color-muted: #8e8e9c; /* secondary text */
   --color-accent: #e8b04b; /* soft gold: main buttons, countdown, focus rings */
   --color-on-accent: #1f1404; /* text placed on top of gold */
+  --color-danger: #f2877c; /* error messages; separate from the accent on purpose */
 
   /* Fonts (the actual font files are loaded in app/layout.tsx) */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;

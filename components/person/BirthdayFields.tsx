@@ -8,13 +8,26 @@ type Props = {
   year: string;
   onChange: (field: "day" | "month" | "year", value: string) => void;
   errors: { day?: string; month?: string; year?: string };
+  /** Heading above the fields. Defaults to "Birthday". */
+  legend?: string;
+  yearLabel?: string;
+  yearHint?: string;
 };
 
-/** Day + month, then an optional year. Used by quick-add and the profile. */
-export function BirthdayFields({ day, month, year, onChange, errors }: Props) {
+/** Day + month, then a year. Used for birthdays (quick-add, profile) and other occasions. */
+export function BirthdayFields({
+  day,
+  month,
+  year,
+  onChange,
+  errors,
+  legend = "Birthday",
+  yearLabel = "Year (optional)",
+  yearHint = "Helps with age-appropriate gift ideas.",
+}: Props) {
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="mb-3 text-small font-medium">Birthday</legend>
+      <legend className="mb-3 text-small font-medium">{legend}</legend>
       <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3">
         <Input
           label="Day"
@@ -38,14 +51,14 @@ export function BirthdayFields({ day, month, year, onChange, errors }: Props) {
         </Select>
       </div>
       <Input
-        label="Year (optional)"
+        label={yearLabel}
         inputMode="numeric"
         placeholder="e.g. 1996"
         maxLength={4}
         value={year}
         onChange={(e) => onChange("year", e.target.value.replace(/\D/g, ""))}
         error={errors.year}
-        hint={errors.year ? undefined : "Helps with age-appropriate gift ideas."}
+        hint={errors.year ? undefined : yearHint}
       />
     </fieldset>
   );

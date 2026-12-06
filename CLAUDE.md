@@ -68,9 +68,13 @@ Christmas-themed. One screen, one job. Generous whitespace, large clear typograp
 (e.g. dark theme with a single accent), subtle motion. Mobile-first layouts.
 
 ## Git workflow (always follow)
-- Never commit directly to `main`. Work on a branch: `feature/short-name` or `fix/short-name`.
-- Before starting work: `git checkout main`, `git pull`, then create the branch.
-- Small commits with clear messages. Push the branch and open a pull request to merge.
+- While building solo, work directly on `main` (decided Dec 2026). No feature branches or pull requests.
+- Before starting work: `git checkout main`, `git pull`.
+- Small, detailed commits with clear messages (what changed and why). Before every push, run
+  `npx tsc --noEmit`, `npm run lint` and `npm run build`, and only push if they pass.
+- Push to `main` after every finished feature or fix.
+- Switch back to branches + pull requests (`feature/short-name`, `fix/short-name`) once a second
+  developer joins or the app is live.
 - Never run destructive commands (`git push --force`, `git reset --hard`, deleting branches or files)
   without explaining the risk and getting my OK first.
 - Secrets (API keys etc.) go in `.env.local`, which must stay in `.gitignore`. Never commit secrets.

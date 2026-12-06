@@ -1,0 +1,22 @@
+"use client";
+// Temporary home content until the real home screen ("who's next", Wish / Gift) in step 9.
+import { ButtonLink } from "@/components/ui/Button";
+import { useAppData } from "@/lib/useAppData";
+
+export function HomeSummary() {
+  const data = useAppData();
+  const count = data?.people.length ?? 0;
+
+  return (
+    <div className="flex flex-col items-center gap-6">
+      <p className="min-h-[1.5em] text-muted">
+        {data === null
+          ? ""
+          : count === 0
+            ? "Start by adding the people you buy for."
+            : `${count} ${count === 1 ? "person" : "people"} saved.`}
+      </p>
+      <ButtonLink href="/people/new">Add someone</ButtonLink>
+    </div>
+  );
+}

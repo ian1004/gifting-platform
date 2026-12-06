@@ -77,7 +77,7 @@ export function OccasionsSection({ person, lists }: { person: Person; lists: Peo
         </button>
       )}
       <p className="text-small text-muted">
-        Christmas, Eid, Diwali and other shared occasions will come from lists, which arrive in the next step.
+        Christmas, Eid, Diwali and other shared occasions appear here when this person is in a list tied to them.
       </p>
     </section>
   );

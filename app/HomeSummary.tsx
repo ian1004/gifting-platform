@@ -7,6 +7,7 @@ import { useAppData } from "@/lib/useAppData";
 export function HomeSummary() {
   const data = useAppData();
   const count = data?.people.length ?? 0;
+  const listCount = data?.lists.length ?? 0;
 
   return (
     <div className="flex flex-col items-center gap-6">
@@ -22,6 +23,11 @@ export function HomeSummary() {
         )}
       </p>
       <ButtonLink href="/people/new">Add someone</ButtonLink>
+      {data !== null && (
+        <Link href="/lists" className="text-small text-muted hover:text-foreground hover:underline">
+          {listCount === 0 ? "Lists" : `${listCount} ${listCount === 1 ? "list" : "lists"}`} →
+        </Link>
+      )}
     </div>
   );
 }

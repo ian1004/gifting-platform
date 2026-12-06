@@ -21,6 +21,7 @@ import { AGE_RANGES } from "@/lib/types";
 import { updateAppData, useAppData } from "@/lib/useAppData";
 import { InterestsField } from "./InterestsField";
 import { OccasionsSection } from "./OccasionsSection";
+import { PersonLists } from "./PersonLists";
 
 export function PersonProfile({ id }: { id: string }) {
   const data = useAppData();
@@ -171,6 +172,8 @@ function ProfileForm({ person, lists }: { person: Person; lists: PeopleList[] })
           </p>
         </div>
       </form>
+
+      <PersonLists person={person} lists={lists} />
 
       <OccasionsSection person={person} lists={lists} />
 

@@ -1,26 +1,66 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+  Design tokens: the app's colours, fonts, text sizes and corner shapes, defined once.
+  Tailwind turns each token into class names, e.g. --color-accent → bg-accent / text-accent,
+  --text-countdown → text-countdown, --radius-card → rounded-card.
+  Change a value here and every screen updates.
+
+  Chosen look (Dec 2026): soft gold accent · cool charcoal background · Inter ·
+  pill buttons · standard text size · gold-glow cards.
+*/
+@theme {
+  /* Colours */
+  --color-background: #0b0b0f; /* page background: near-black with a hint of blue */
+  --color-surface: #15151c; /* cards and panels */
+  --color-surface-raised: #1d1d26; /* inputs and anything sitting on a card */
+  --color-line: #2a2a35; /* thin borders and dividers */
+  --color-foreground: #ededf2; /* main text */
+  --color-muted: #8e8e9c; /* secondary text */
+  --color-accent: #e8b04b; /* soft gold: main buttons, countdown, focus rings */
+  --color-on-accent: #1f1404; /* text placed on top of gold */
+
+  /* Fonts (the actual font files are loaded in app/layout.tsx) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  /* Text sizes ("standard" scale) */
+  --text-countdown: 3.5rem; /* 56px: the big "6 days" number */
+  --text-countdown--line-height: 1;
+  --text-countdown--letter-spacing: -0.04em;
+  --text-title: 1.875rem; /* 30px: screen titles */
+  --text-title--line-height: 1.2;
+  --text-heading: 1.15rem; /* ~18px: names, card headings */
+  --text-heading--line-height: 1.4;
+  --text-body: 0.9375rem; /* 15px: normal text */
+  --text-body--line-height: 1.5;
+  --text-small: 0.8125rem; /* 13px: hints, dates, labels */
+  --text-small--line-height: 1.4;
+
+  /* Corner shapes */
+  --radius-card: 1.25rem; /* 20px card corners */
+  --radius-field: 0.75rem; /* 12px input corners */
+  /* Buttons use Tailwind's built-in rounded-full for the pill shape. */
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark; /* makes scrollbars and browser controls dark too */
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+/* People who turn on "reduce motion" on their device get no animations. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

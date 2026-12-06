@@ -14,7 +14,7 @@ Next.js (App Router), React, TypeScript, Tailwind CSS.
 
 ```bash
 npm install     # first time only
-npm run dev     # start the dev server at http://localhost:3000
+npm run dev     # start the dev server at http://localhost:3001
 ```
 
 Other commands:

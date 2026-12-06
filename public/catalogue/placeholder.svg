@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Placeholder product image">
+  <rect width="400" height="300" fill="#15151c"/>
+  <g fill="none" stroke="#3a3a46" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <rect x="140" y="125" width="120" height="95" rx="6"/>
+    <rect x="130" y="100" width="140" height="28" rx="6"/>
+    <path d="M200 100v120"/>
+    <path d="M200 100c-12-28-48-30-48-10 0 14 28 12 48 10z"/>
+    <path d="M200 100c12-28 48-30 48-10 0 14-28 12-48 10z"/>
+  </g>
+</svg>

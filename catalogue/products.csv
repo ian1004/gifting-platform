@@ -1,0 +1,51 @@
+id,name,image,url,priceBand,interests,ageRange,vibe,suitableFor,placeholder
+insulated-travel-mug,Insulated travel mug,/catalogue/placeholder.svg,https://example.com/placeholder/insulated-travel-mug,under-15,coffee|tea|travel,teen|20s|30s|40s|50s|60+,practical,all,yes
+hot-sauce-trio,Hot sauce trio,/catalogue/placeholder.svg,https://example.com/placeholder/hot-sauce-trio,under-15,cooking,20s|30s|40s|50s,fun,sibling|friend|colleague|partner,yes
+resistance-band-set,Resistance band set,/catalogue/placeholder.svg,https://example.com/placeholder/resistance-band-set,under-15,fitness,teen|20s|30s|40s|50s|60+,practical,all,yes
+running-belt,Running belt with phone pocket,/catalogue/placeholder.svg,https://example.com/placeholder/running-belt,under-15,running|fitness,teen|20s|30s|40s|50s,practical,all,yes
+wooden-bee-hotel,Wooden bee hotel,/catalogue/placeholder.svg,https://example.com/placeholder/wooden-bee-hotel,under-15,gardening|outdoors,all,thoughtful|fun,all,yes
+clip-on-reading-light,Clip-on reading light,/catalogue/placeholder.svg,https://example.com/placeholder/clip-on-reading-light,under-15,reading,all,practical,all,yes
+movie-night-popcorn-kit,Movie night popcorn kit,/catalogue/placeholder.svg,https://example.com/placeholder/movie-night-popcorn-kit,under-15,film|cooking,all,fun|thoughtful,all,yes
+jigsaw-puzzle-1000,"1,000-piece jigsaw puzzle",/catalogue/placeholder.svg,https://example.com/placeholder/jigsaw-puzzle-1000,under-15,gaming|home,teen|20s|30s|40s|50s|60+,fun|thoughtful,all,yes
+bath-salts-set,Bath salts set,/catalogue/placeholder.svg,https://example.com/placeholder/bath-salts-set,under-15,wellbeing|skincare,teen|20s|30s|40s|50s|60+,treat|thoughtful,all,yes
+weighted-eye-mask,Weighted eye mask,/catalogue/placeholder.svg,https://example.com/placeholder/weighted-eye-mask,under-15,wellbeing|travel,teen|20s|30s|40s|50s|60+,practical|treat,all,yes
+scented-candle,Scented candle,/catalogue/placeholder.svg,https://example.com/placeholder/scented-candle,under-15,home|wellbeing,20s|30s|40s|50s|60+,thoughtful|treat,all,yes
+pet-puzzle-feeder,Pet puzzle feeder,/catalogue/placeholder.svg,https://example.com/placeholder/pet-puzzle-feeder,under-15,pets,all,fun|practical,all,yes
+loose-leaf-tea-sampler,Loose-leaf tea sampler,/catalogue/placeholder.svg,https://example.com/placeholder/loose-leaf-tea-sampler,15-30,tea,20s|30s|40s|50s|60+,thoughtful|treat,all,yes
+world-spice-collection,World spice collection,/catalogue/placeholder.svg,https://example.com/placeholder/world-spice-collection,15-30,cooking,20s|30s|40s|50s|60+,fun|thoughtful,all,yes
+sourdough-starter-kit,Sourdough starter kit,/catalogue/placeholder.svg,https://example.com/placeholder/sourdough-starter-kit,15-30,baking|cooking,20s|30s|40s|50s|60+,fun|practical,all,yes
+weekend-baking-cookbook,Weekend baking cookbook,/catalogue/placeholder.svg,https://example.com/placeholder/weekend-baking-cookbook,15-30,baking|reading,teen|20s|30s|40s|50s|60+,thoughtful,all,yes
+foam-roller,Foam roller,/catalogue/placeholder.svg,https://example.com/placeholder/foam-roller,15-30,fitness|running|wellbeing,20s|30s|40s|50s|60+,practical,all,yes
+rechargeable-camping-lantern,Rechargeable camping lantern,/catalogue/placeholder.svg,https://example.com/placeholder/rechargeable-camping-lantern,15-30,outdoors|travel,all,practical|fun,all,yes
+windowsill-herb-kit,Windowsill herb growing kit,/catalogue/placeholder.svg,https://example.com/placeholder/windowsill-herb-kit,15-30,gardening|cooking,20s|30s|40s|50s|60+,thoughtful|fun,all,yes
+gardening-gloves-and-kneeler,Gardening gloves and kneeler,/catalogue/placeholder.svg,https://example.com/placeholder/gardening-gloves-and-kneeler,15-30,gardening,40s|50s|60+,practical,parent|grandparent|friend|partner|sibling,yes
+wireless-charging-stand,Wireless charging stand,/catalogue/placeholder.svg,https://example.com/placeholder/wireless-charging-stand,15-30,tech,teen|20s|30s|40s|50s|60+,practical,all,yes
+beginner-embroidery-kit,Beginner embroidery kit,/catalogue/placeholder.svg,https://example.com/placeholder/beginner-embroidery-kit,15-30,crafts|art,teen|20s|30s|40s|50s|60+,thoughtful|fun,all,yes
+leather-card-holder,Leather card holder,/catalogue/placeholder.svg,https://example.com/placeholder/leather-card-holder,15-30,fashion,20s|30s|40s|50s|60+,practical|thoughtful,all,yes
+packing-cubes,Travel packing cubes,/catalogue/placeholder.svg,https://example.com/placeholder/packing-cubes,15-30,travel,teen|20s|30s|40s|50s|60+,practical,all,yes
+scratch-off-world-map,Scratch-off world map,/catalogue/placeholder.svg,https://example.com/placeholder/scratch-off-world-map,15-30,travel|art|home,teen|20s|30s|40s|50s,fun|thoughtful,all,yes
+football-skills-set,Football skills training set,/catalogue/placeholder.svg,https://example.com/placeholder/football-skills-set,15-30,sport|fitness,child|teen|20s|30s,fun|practical,child|sibling|friend|partner|other,yes
+pour-over-coffee-kit,Pour-over coffee kit,/catalogue/placeholder.svg,https://example.com/placeholder/pour-over-coffee-kit,30-60,coffee|home,20s|30s|40s|50s|60+,practical|treat,all,yes
+cast-iron-skillet,Cast-iron skillet,/catalogue/placeholder.svg,https://example.com/placeholder/cast-iron-skillet,30-60,cooking|home,20s|30s|40s|50s|60+,practical,partner|parent|sibling|child|friend|grandparent,yes
+cocktail-shaker-set,Cocktail shaker set,/catalogue/placeholder.svg,https://example.com/placeholder/cocktail-shaker-set,30-60,drinks|home,20s|30s|40s|50s,fun|treat,partner|sibling|friend|colleague,yes
+gin-tasting-set,Gin tasting set (6 miniatures),/catalogue/placeholder.svg,https://example.com/placeholder/gin-tasting-set,30-60,drinks,20s|30s|40s|50s|60+,treat|fun,partner|parent|sibling|friend|grandparent,yes
+bouldering-taster-voucher,Bouldering taster session voucher,/catalogue/placeholder.svg,https://example.com/placeholder/bouldering-taster-voucher,30-60,fitness|outdoors|sport,teen|20s|30s|40s,fun|thoughtful,all,yes
+family-strategy-board-game,Family strategy board game,/catalogue/placeholder.svg,https://example.com/placeholder/family-strategy-board-game,30-60,gaming,all,fun,all,yes
+portable-bluetooth-speaker,Portable Bluetooth speaker,/catalogue/placeholder.svg,https://example.com/placeholder/portable-bluetooth-speaker,30-60,music|tech|outdoors,teen|20s|30s|40s|50s|60+,fun|practical,all,yes
+construction-brick-set,Construction brick set (space station),/catalogue/placeholder.svg,https://example.com/placeholder/construction-brick-set,30-60,gaming|crafts,child|teen,fun,child|sibling|other,yes
+ukulele-starter-kit,Ukulele starter kit,/catalogue/placeholder.svg,https://example.com/placeholder/ukulele-starter-kit,30-60,music,all,fun|thoughtful,all,yes
+item-tracker-two-pack,Bluetooth item tracker (2-pack),/catalogue/placeholder.svg,https://example.com/placeholder/item-tracker-two-pack,30-60,tech|travel,20s|30s|40s|50s|60+,practical,all,yes
+artist-watercolour-set,Artist watercolour set,/catalogue/placeholder.svg,https://example.com/placeholder/artist-watercolour-set,30-60,art|crafts,all,thoughtful|fun,all,yes
+candle-making-kit,Candle-making kit,/catalogue/placeholder.svg,https://example.com/placeholder/candle-making-kit,30-60,crafts|home,teen|20s|30s|40s|50s,fun|thoughtful,all,yes
+dog-treat-hamper,Dog treat hamper,/catalogue/placeholder.svg,https://example.com/placeholder/dog-treat-hamper,30-60,pets,20s|30s|40s|50s|60+,fun|treat,all,yes
+coffee-subscription-3-months,Speciality coffee subscription (3 months),/catalogue/placeholder.svg,https://example.com/placeholder/coffee-subscription-3-months,60+,coffee,20s|30s|40s|50s|60+,treat|thoughtful,partner|parent|sibling|friend|grandparent|child,yes
+fitness-tracker-band,Fitness tracker band,/catalogue/placeholder.svg,https://example.com/placeholder/fitness-tracker-band,60+,fitness|running|tech,teen|20s|30s|40s|50s|60+,practical|treat,partner|parent|sibling|child|friend|grandparent,yes
+hiking-day-pack,Hiking day pack,/catalogue/placeholder.svg,https://example.com/placeholder/hiking-day-pack,60+,outdoors|travel,teen|20s|30s|40s|50s|60+,practical,partner|parent|sibling|child|friend,yes
+book-subscription-3-months,Surprise book subscription (3 months),/catalogue/placeholder.svg,https://example.com/placeholder/book-subscription-3-months,60+,reading,teen|20s|30s|40s|50s|60+,thoughtful|treat,partner|parent|sibling|child|friend|grandparent,yes
+retro-mini-games-console,Retro mini games console,/catalogue/placeholder.svg,https://example.com/placeholder/retro-mini-games-console,60+,gaming|tech,teen|20s|30s|40s|50s,fun|treat,partner|sibling|child|friend,yes
+wireless-gaming-headset,Wireless gaming headset,/catalogue/placeholder.svg,https://example.com/placeholder/wireless-gaming-headset,60+,gaming|tech|music,teen|20s|30s|40s,treat|practical,partner|sibling|child|friend,yes
+instant-film-camera,Instant film camera,/catalogue/placeholder.svg,https://example.com/placeholder/instant-film-camera,60+,photography|art,teen|20s|30s|40s,fun|treat,partner|sibling|child|friend,yes
+cashmere-blend-scarf,Cashmere-blend scarf,/catalogue/placeholder.svg,https://example.com/placeholder/cashmere-blend-scarf,60+,fashion,20s|30s|40s|50s|60+,treat|thoughtful,partner|parent|grandparent|sibling,yes
+luxury-skincare-set,Luxury skincare gift set,/catalogue/placeholder.svg,https://example.com/placeholder/luxury-skincare-set,60+,skincare|wellbeing,20s|30s|40s|50s|60+,treat,partner|parent|sibling|friend|grandparent,yes
+spa-day-for-two,Spa day voucher for two,/catalogue/placeholder.svg,https://example.com/placeholder/spa-day-for-two,60+,wellbeing|skincare,20s|30s|40s|50s|60+,treat|thoughtful,partner|parent|sibling|friend,yes
+cookery-class-voucher,Cookery class voucher,/catalogue/placeholder.svg,https://example.com/placeholder/cookery-class-voucher,60+,cooking|baking,20s|30s|40s|50s|60+,thoughtful|fun,partner|parent|sibling|child|friend|grandparent,yes

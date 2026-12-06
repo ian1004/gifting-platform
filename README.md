@@ -20,6 +20,7 @@ npm run dev     # start the dev server at http://localhost:3001
 Other commands:
 
 - `npm run lint`: check the code for common problems
+- `npm test`: run the automated tests (`npm run test:watch` re-runs them as you edit)
 - `npm run build`: build the production version
 - `npm start`: run the production build
 

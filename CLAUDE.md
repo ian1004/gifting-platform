@@ -71,7 +71,7 @@ Christmas-themed. One screen, one job. Generous whitespace, large clear typograp
 - While building solo, work directly on `main` (decided Dec 2026). No feature branches or pull requests.
 - Before starting work: `git checkout main`, `git pull`.
 - Small, detailed commits with clear messages (what changed and why). Before every push, run
-  `npx tsc --noEmit`, `npm run lint` and `npm run build`, and only push if they pass.
+  `npx tsc --noEmit`, `npm run lint`, `npm test` and `npm run build`, and only push if they pass.
 - Push to `main` after every finished feature or fix.
 - Switch back to branches + pull requests (`feature/short-name`, `fix/short-name`) once a second
   developer joins or the app is live.

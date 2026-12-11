@@ -15,10 +15,11 @@ import { PillChoice } from "@/components/ui/PillChoice";
 import { Textarea } from "@/components/ui/Textarea";
 import { PRICE_BAND_LABELS, PRICE_BANDS, VIBES, type PriceBand, type Product, type Vibe } from "@/lib/catalogue/types";
 import { checkAnswer, type CheckedAnswer } from "@/lib/giftFinder/answer";
+import { boughtProductIds, findProductRecord, recordProductPurchase, removeRecord } from "@/lib/giftRecords";
 import { ageRangeFor, buildPrompt, PICK_COUNT, shortlist } from "@/lib/giftFinder/prompt";
-import { countdownText, toCalendarDate, upcomingForPerson } from "@/lib/occasions";
-import type { PeopleList, Person } from "@/lib/types";
-import { useAppData } from "@/lib/useAppData";
+import { countdownText, toCalendarDate, upcomingForPerson, type CalendarDate } from "@/lib/occasions";
+import type { OccasionRef, PeopleList, Person } from "@/lib/types";
+import { updateAppData, useAppData } from "@/lib/useAppData";
 
 const BUDGET_OPTIONS = PRICE_BANDS.map((b) => ({ value: b, label: PRICE_BAND_LABELS[b] }));
 const VIBE_OPTIONS = VIBES.map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }));
@@ -39,10 +40,26 @@ export function GiftFinder({ personId, products }: { personId: string; products:
       </div>
     );
   }
-  return <Finder key={person.id} person={person} lists={data.lists} products={products} />;
+  return (
+    <Finder
+      key={person.id}
+      person={person}
+      lists={data.lists}
+      products={products}
+      bought={boughtProductIds(data, person.id)}
+    />
+  );
 }
 
-function Finder({ person, lists, products }: { person: Person; lists: PeopleList[]; products: Product[] }) {
+type FinderProps = {
+  person: Person;
+  lists: PeopleList[];
+  products: Product[];
+  /** Products already bought for them: never suggested again. */
+  bought: string[];
+};
+
+function Finder({ person, lists, products, bought }: FinderProps) {
   const today = toCalendarDate(new Date());
   const upcoming = upcomingForPerson(person, lists, today);
   const ageRange = ageRangeFor(person, today);
@@ -59,7 +76,7 @@ function Finder({ person, lists, products }: { person: Person; lists: PeopleList
 
   const occasion = upcoming.find((u) => u.key === occasionKey) ?? upcoming[0];
   const choices = { budget, vibe, occasionLabel: occasion.label };
-  const candidates = shortlist(products, person, ageRange, choices, seen);
+  const candidates = shortlist(products, person, ageRange, choices, [...seen, ...bought]);
   const prompt = buildPrompt(person, ageRange, choices, candidates);
 
   // A new prompt means any reply pasted for the old one no longer applies.
@@ -217,9 +234,7 @@ function Finder({ person, lists, products }: { person: Person; lists: PeopleList
             {answer.picks.map(({ product, reason }) => (
               <ProductCard key={product.id} product={product}>
                 {reason && <p className="text-body">{reason}</p>}
-                <div className="pt-1">
-                  <SaveIdeaButton personId={person.id} productId={product.id} />
-                </div>
+                <PickActions personId={person.id} productId={product.id} occasion={occasion.occasion} today={today} />
               </ProductCard>
             ))}
           </div>
@@ -228,6 +243,35 @@ function Finder({ person, lists, products }: { person: Person; lists: PeopleList
           </Button>
         </section>
       )}
+    </div>
+  );
+}
+
+/** "Save idea" and "I bought this" under a pick. Once bought, saving it as an idea no longer makes sense. */
+function PickActions(props: { personId: string; productId: string; occasion: OccasionRef; today: CalendarDate }) {
+  const { personId, productId, occasion, today } = props;
+  const data = useAppData();
+  const record = data ? findProductRecord(data, personId, productId) : undefined;
+
+  function toggleBought() {
+    updateAppData((d) => {
+      const existing = findProductRecord(d, personId, productId);
+      return existing ? removeRecord(d, existing.id) : recordProductPurchase(d, personId, productId, occasion, today);
+    });
+  }
+
+  return (
+    <div className="flex flex-wrap gap-2 pt-1">
+      {!record && <SaveIdeaButton personId={personId} productId={productId} />}
+      <Button
+        variant={record ? "primary" : "secondary"}
+        className="px-4 py-2 text-small"
+        aria-pressed={record !== undefined}
+        disabled={data === null}
+        onClick={toggleBought}
+      >
+        {record ? "Bought ✓" : "I bought this"}
+      </Button>
     </div>
   );
 }

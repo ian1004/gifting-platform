@@ -24,6 +24,7 @@ import { updateAppData, useAppData } from "@/lib/useAppData";
 import { InterestsField } from "./InterestsField";
 import { OccasionsSection } from "./OccasionsSection";
 import { PersonLists } from "./PersonLists";
+import { GiftHistory } from "./GiftHistory";
 import { SavedIdeas } from "./SavedIdeas";
 
 export function PersonProfile({ id, products }: { id: string; products: Product[] }) {
@@ -182,6 +183,8 @@ function ProfileForm({ person, data, products }: { person: Person; data: AppData
       <OccasionsSection person={person} lists={lists} />
 
       <SavedIdeas person={person} data={data} products={products} />
+
+      <GiftHistory person={person} data={data} products={products} />
 
       <section className="flex flex-col gap-4 border-t border-line pt-8" aria-label="Delete">
         {confirmingDelete ? (

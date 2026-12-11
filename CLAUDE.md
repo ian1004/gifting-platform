@@ -8,19 +8,24 @@ personalised message to send on the day.
 The project pivoted in December 2026 from a broader "gifting platform" (Secret Santa, universal
 wishlists, creator storefronts). Those ideas are PARKED. Do not build them unless asked.
 
-## About me (the developer)
-- I'm a beginner-to-intermediate developer (CS degree, some Python/web/API/database experience).
-- I'm building this alone for now; a friend will join later (he'll own the product catalogue).
-- I want to UNDERSTAND what's built. Before writing code for a new feature, explain the plan briefly
-  and wait for my OK. Explain new concepts in plain English as you go.
+## About us (the developers)
+- Two developers build this together: **Ian** (project owner) and **Ed**. Both work across the whole
+  project. Ed is currently focusing on the **gift finder** (Ian built the base for him to build on).
+- Ian is a beginner-to-intermediate developer (CS degree, some Python/web/API/database experience).
+- Whoever you're working with wants to UNDERSTAND what's built. Before writing code for a new feature,
+  explain the plan briefly and wait for their OK. Explain new concepts in plain English as you go.
 - Keep changes small and focused: one feature or fix at a time.
+- The other developer may have pushed changes: always pull before starting, and see `ROADMAP.md` for
+  who is working on what.
 
 ## Tech stack
 - Next.js (App Router) + React + TypeScript
 - Tailwind CSS
 - GitHub for version control; VS Code as editor
-- Database, auth, email and AI provider are NOT chosen yet. Propose options with trade-offs
-  (cost, simplicity for a beginner) before adding any of them.
+- Database + auth: **Supabase** (Postgres, email magic-link login), chosen Dec 2026. Project region:
+  London. Both developers are members of its Supabase organization.
+- Email and AI provider are NOT chosen yet. Propose options with trade-offs (cost, simplicity for a
+  beginner) before adding any of them.
 
 ## Product decisions (agreed)
 - Personal tool: the user tracks everyone themselves. Friends do NOT add their own birthdays.
@@ -77,7 +82,7 @@ Christmas-themed. One screen, one job. Generous whitespace, large clear typograp
 - Switch back to branches + pull requests (`feature/short-name`, `fix/short-name`) once a second
   developer joins or the app is live.
 - Never run destructive commands (`git push --force`, `git reset --hard`, deleting branches or files)
-  without explaining the risk and getting my OK first.
+  without explaining the risk and getting the OK of whoever you're working with first.
 - Secrets (API keys etc.) go in `.env.local`, which must stay in `.gitignore`. Never commit secrets.
 
 ## Parked ideas (not in scope)

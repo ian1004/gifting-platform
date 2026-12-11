@@ -26,7 +26,15 @@ cd gifting-platform
 npm install       # downloads the libraries the app uses (takes a minute)
 ```
 
-No API keys or `.env.local` file are needed yet.
+Then set up the secret settings file (being added in Phase 4; the app runs without it for now):
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in the two values from the Supabase dashboard (Project Settings → API Keys). You need to be a
+member of the project's Supabase organization: ask Ian for an invite. `.env.local` is ignored by git,
+so the values never get committed.
 
 ### 3. Run the app
 

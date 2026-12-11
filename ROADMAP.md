@@ -20,8 +20,17 @@ progress report: what exists, how it fits together, and what comes next, in orde
 | 4 | Accounts and a database (save across devices) | ⬜ **next** |
 | 5 | Connect a real AI (replace copy-and-paste) | ⬜ |
 | 6 | Email reminders | ⬜ |
-| 7 | Real product catalogue and Amazon affiliate links | ⬜ (your friend can start any time) |
+| 7 | Real product catalogue and Amazon affiliate links | ⬜ (can start any time) |
 | 8 | Launch preparation | ⬜ |
+
+## Who's working on what
+
+| Who | Working on |
+| --- | --- |
+| Ian | Phase 4: accounts and a database (Supabase) |
+| Ed | The gift finder: building on the base from Phase 2 (`app/people/[id]/gift/`, `lib/giftFinder/`, `catalogue/`) |
+
+Update this table when you start something new, so neither of you builds the same thing twice.
 
 ---
 
@@ -111,7 +120,7 @@ Today the data lives in one browser: clearing it, or switching phone or laptop, 
 
 ### Phase 7: Real catalogue and affiliate links ⬜
 
-Your friend can own this, and it can happen in parallel with the phases above.
+This can happen in parallel with the phases above.
 - Replace the 50 placeholder products with real ones in the same spreadsheet. The build checks them.
 - Real product images, with permission to use them.
 - Join Amazon Associates, then switch the affiliate tag on in `lib/config.ts`.

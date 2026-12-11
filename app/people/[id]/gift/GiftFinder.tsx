@@ -6,7 +6,7 @@
     3. paste Claude's reply back here; we check it and show up to 3 picks.
   Later, steps 2–3 become one button that calls an AI for you. The prompt and the checking stay the same.
 */
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ProductCard } from "@/components/catalogue/ProductCard";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -52,18 +52,35 @@ function Finder({ person, lists, products }: { person: Person; lists: PeopleList
   const [reply, setReply] = useState("");
   const [answer, setAnswer] = useState<CheckedAnswer | null>(null);
   const [copied, setCopied] = useState(false);
+  // IDs already shown for the current choices, left out of the next prompt ("Show different ones").
+  const [seen, setSeen] = useState<string[]>([]);
+  const askRef = useRef<HTMLElement>(null);
 
   const occasion = upcoming.find((u) => u.key === occasionKey) ?? upcoming[0];
   const choices = { budget, vibe, occasionLabel: occasion.label };
-  const candidates = shortlist(products, person, ageRange, choices);
+  const candidates = shortlist(products, person, ageRange, choices, seen);
   const prompt = buildPrompt(person, ageRange, choices, candidates);
 
-  // A new choice means a new prompt, so any reply pasted for the old one no longer applies.
-  function choose(change: () => void) {
-    change();
+  // A new prompt means any reply pasted for the old one no longer applies.
+  function resetReply() {
     setReply("");
     setAnswer(null);
     setCopied(false);
+  }
+
+  // A new choice starts fresh, including the list of gifts already shown.
+  function choose(change: () => void) {
+    change();
+    setSeen([]);
+    resetReply();
+  }
+
+  function showDifferent() {
+    if (!answer?.ok) return;
+    setSeen((s) => [...s, ...answer.picks.map((p) => p.product.id)]);
+    resetReply();
+    // Take them back to step 2, where the new prompt is waiting to be copied.
+    askRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   async function copyPrompt() {
@@ -109,22 +126,38 @@ function Finder({ person, lists, products }: { person: Person; lists: PeopleList
       </section>
 
       {candidates.length < PICK_COUNT ? (
-        <Card variant="plain" className="flex flex-col gap-2">
-          <p className="font-semibold">Not enough gifts in this budget</p>
-          <p className="text-muted">
-            {candidates.length === 0 ? "None" : `Only ${candidates.length}`} of our products suit them at{" "}
-            {PRICE_BAND_LABELS[budget]}. Try another budget.
-          </p>
+        <Card variant="plain" className="flex flex-col items-start gap-2">
+          {seen.length > 0 ? (
+            <>
+              <p className="font-semibold">You&apos;ve seen every idea that fits</p>
+              <p className="text-muted">
+                There aren&apos;t enough new gifts left at {PRICE_BAND_LABELS[budget]}. Try another budget or vibe, or start
+                over.
+              </p>
+              <Button variant="secondary" className="mt-2" onClick={() => choose(() => {})}>
+                Start over
+              </Button>
+            </>
+          ) : (
+            <>
+              <p className="font-semibold">Not enough gifts in this budget</p>
+              <p className="text-muted">
+                {candidates.length === 0 ? "None" : `Only ${candidates.length}`} of our products suit them at{" "}
+                {PRICE_BAND_LABELS[budget]}. Try another budget.
+              </p>
+            </>
+          )}
         </Card>
       ) : (
         <>
-          <section className="flex flex-col gap-4" aria-labelledby="ask-heading">
+          <section ref={askRef} className="flex scroll-mt-6 flex-col gap-4" aria-labelledby="ask-heading">
             <StepHeading id="ask-heading" n={2}>
               Ask Claude
             </StepHeading>
             <p className="text-muted">
               Copy this and paste it into a new chat at claude.ai. It describes {person.name} without their name, and lists{" "}
-              {candidates.length} of our gifts to choose from.
+              {candidates.length} of our gifts to choose from
+              {seen.length > 0 && ` (leaving out the ${seen.length} you've already seen)`}.
             </p>
             <pre className="max-h-48 overflow-auto rounded-card border border-line bg-surface p-4 font-mono text-small whitespace-pre-wrap text-muted">
               {prompt}
@@ -186,6 +219,9 @@ function Finder({ person, lists, products }: { person: Person; lists: PeopleList
               </ProductCard>
             ))}
           </div>
+          <Button variant="secondary" className="self-start" onClick={showDifferent}>
+            Show different ones
+          </Button>
         </section>
       )}
     </div>

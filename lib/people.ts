@@ -42,7 +42,7 @@ export function updatePerson(data: AppData, id: Id, changes: Partial<Omit<Person
 
 /**
  * Deletes a person and everything that belongs to them: removes them from every list,
- * and deletes their saved gift ideas and gift history.
+ * and deletes their saved gift ideas, gift history and sent messages.
  */
 export function deletePerson(data: AppData, id: Id): AppData {
   if (!data.people.some((p) => p.id === id)) return data;
@@ -56,5 +56,6 @@ export function deletePerson(data: AppData, id: Id): AppData {
     ),
     giftIdeas: data.giftIdeas.filter((idea) => idea.personId !== id),
     giftRecords: data.giftRecords.filter((record) => record.personId !== id),
+    sentMessages: data.sentMessages.filter((message) => message.personId !== id),
   };
 }

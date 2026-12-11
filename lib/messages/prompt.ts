@@ -7,10 +7,11 @@
 */
 import { RELATIONSHIP_LABELS } from "../labels";
 import { ordinal, type Upcoming } from "../occasions";
-import type { Person } from "../types";
+import { MESSAGE_TONES, type MessageTone, type Person } from "../types";
 
-export const TONES = ["funny", "heartfelt", "short"] as const;
-export type Tone = (typeof TONES)[number];
+// The tones live in types.ts because saved messages record which one was used.
+export const TONES = MESSAGE_TONES;
+export type Tone = MessageTone;
 
 export const TONE_LABELS: Record<Tone, string> = { funny: "Funny", heartfelt: "Heartfelt", short: "Short" };
 

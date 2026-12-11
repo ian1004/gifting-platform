@@ -190,7 +190,7 @@ function ProfileForm({ person, data, products }: { person: Person; data: AppData
         {confirmingDelete ? (
           <div className="flex flex-col gap-4" role="alertdialog" aria-labelledby="delete-question">
             <p id="delete-question" className="text-body">
-              Delete {saved.name}? Their saved gift ideas and gift history will be deleted too. This can&apos;t be
+              Delete {saved.name}? Their saved gift ideas, gift history and sent messages will be deleted too. This can&apos;t be
               undone.
             </p>
             <div className="flex gap-3">

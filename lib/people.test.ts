@@ -20,6 +20,10 @@ function dataWithSamAndMum(): AppData {
     giftRecords: [
       { id: "rec-1", personId: sam.id, item: { kind: "custom", title: "Mug" }, occasion: { kind: "birthday" }, boughtOn: "2026-02-20" },
     ],
+    sentMessages: [
+      { id: "msg-1", personId: sam.id, occasion: { kind: "birthday" }, tone: "short", text: "HBD Sam", sentAt: "2026-03-03T09:00:00.000Z" },
+      { id: "msg-2", personId: mum.id, occasion: { kind: "birthday" }, tone: "heartfelt", text: "Love you Mum", sentAt: "2026-06-21T09:00:00.000Z" },
+    ],
   };
 }
 
@@ -53,13 +57,14 @@ describe("updatePerson", () => {
 });
 
 describe("deletePerson", () => {
-  it("removes the person from people, every list, their ideas and their gift history", () => {
+  it("removes the person from people, every list, their ideas, gift history and sent messages", () => {
     const after = deletePerson(dataWithSamAndMum(), sam.id);
 
     expect(after.people).toEqual([mum]);
     expect(after.lists.map((l) => l.personIds)).toEqual([[mum.id], [mum.id]]);
     expect(after.giftIdeas.map((i) => i.id)).toEqual(["idea-2"]);
     expect(after.giftRecords).toEqual([]);
+    expect(after.sentMessages.map((m) => m.id)).toEqual(["msg-2"]);
   });
 
   it("returns the same data when the person doesn't exist", () => {

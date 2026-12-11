@@ -150,3 +150,23 @@ export type GiftRecord = {
   occasion: OccasionRef;
   boughtOn: IsoDate;
 };
+
+// ---------------------------------------------------------------------------
+// Messages
+// ---------------------------------------------------------------------------
+
+export const MESSAGE_TONES = ["funny", "heartfelt", "short"] as const;
+export type MessageTone = (typeof MESSAGE_TONES)[number];
+
+/**
+ * A message the user sent (or copied to send) from the message writer. Used to show what was
+ * sent before, and so the AI doesn't repeat itself next time.
+ */
+export type SentMessage = {
+  id: Id;
+  personId: Id;
+  occasion: OccasionRef;
+  tone: MessageTone;
+  text: string;
+  sentAt: Timestamp;
+};

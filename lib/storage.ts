@@ -7,7 +7,7 @@
 
   Everything is saved together as one bundle (AppData) under one key, as text (JSON).
 */
-import type { GiftIdea, GiftRecord, PeopleList, Person } from "./types";
+import type { GiftIdea, GiftRecord, PeopleList, Person, SentMessage } from "./types";
 
 export const STORAGE_KEY = "gifting-app:data";
 
@@ -23,10 +23,11 @@ export type AppData = {
   lists: PeopleList[];
   giftIdeas: GiftIdea[];
   giftRecords: GiftRecord[];
+  sentMessages: SentMessage[];
 };
 
 export function emptyData(): AppData {
-  return { version: CURRENT_VERSION, people: [], lists: [], giftIdeas: [], giftRecords: [] };
+  return { version: CURRENT_VERSION, people: [], lists: [], giftIdeas: [], giftRecords: [], sentMessages: [] };
 }
 
 /** The two things we need from localStorage. Tests pass in a pretend version of this. */
@@ -72,6 +73,9 @@ export function parseSavedData(text: string | null): ParseResult {
       lists: list<PeopleList>(saved.lists),
       giftIdeas: list<GiftIdea>(saved.giftIdeas),
       giftRecords: list<GiftRecord>(saved.giftRecords),
+      // Added after version 1 shipped. Older saved data has none, so it gets an empty list:
+      // adding a new list like this doesn't need a version change.
+      sentMessages: list<SentMessage>(saved.sentMessages),
     },
   };
 }

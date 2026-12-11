@@ -4,6 +4,7 @@
 */
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import type { Product } from "@/lib/catalogue/types";
 import { BirthdayFields } from "@/components/person/BirthdayFields";
 import { RelationshipPicker } from "@/components/person/RelationshipPicker";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -16,14 +17,16 @@ import { deletePerson, updatePerson } from "@/lib/people";
 import { MAX_NOTES_LENGTH, toProfileValues, validateProfile, type ProfileErrors, type ProfileValues } from "@/lib/profile";
 import { MAX_NAME_LENGTH } from "@/lib/quickAdd";
 import { countdownText, daysBetween, formatCalendarDate, nextYearly, toCalendarDate } from "@/lib/occasions";
-import type { PeopleList, Person } from "@/lib/types";
+import type { Person } from "@/lib/types";
 import { AGE_RANGES } from "@/lib/types";
+import type { AppData } from "@/lib/storage";
 import { updateAppData, useAppData } from "@/lib/useAppData";
 import { InterestsField } from "./InterestsField";
 import { OccasionsSection } from "./OccasionsSection";
 import { PersonLists } from "./PersonLists";
+import { SavedIdeas } from "./SavedIdeas";
 
-export function PersonProfile({ id }: { id: string }) {
+export function PersonProfile({ id, products }: { id: string; products: Product[] }) {
   const data = useAppData();
 
   if (data === null) return <div className="min-h-40" aria-busy="true" />;
@@ -42,10 +45,11 @@ export function PersonProfile({ id }: { id: string }) {
   }
 
   // `key` makes React start the form fresh if we ever switch to a different person.
-  return <ProfileForm key={person.id} person={person} lists={data.lists} />;
+  return <ProfileForm key={person.id} person={person} data={data} products={products} />;
 }
 
-function ProfileForm({ person, lists }: { person: Person; lists: PeopleList[] }) {
+function ProfileForm({ person, data, products }: { person: Person; data: AppData; products: Product[] }) {
+  const lists = data.lists;
   const router = useRouter();
   // `saved` is what's currently stored; `values` is what's in the form. If they differ, there are unsaved edits.
   const [saved, setSaved] = useState<ProfileValues>(() => toProfileValues(person));
@@ -176,6 +180,8 @@ function ProfileForm({ person, lists }: { person: Person; lists: PeopleList[] })
       <PersonLists person={person} lists={lists} />
 
       <OccasionsSection person={person} lists={lists} />
+
+      <SavedIdeas person={person} data={data} products={products} />
 
       <section className="flex flex-col gap-4 border-t border-line pt-8" aria-label="Delete">
         {confirmingDelete ? (

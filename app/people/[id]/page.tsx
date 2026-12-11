@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { getCatalogue } from "@/lib/catalogue/catalogue";
 import { PersonProfile } from "./PersonProfile";
 
 export const metadata: Metadata = { title: "Profile" };
@@ -26,5 +27,6 @@ export default function PersonPage({ params }: PageProps<"/people/[id]">) {
 
 async function ProfileForId({ params }: { params: PageProps<"/people/[id]">["params"] }) {
   const { id } = await params;
-  return <PersonProfile id={id} />;
+  // The catalogue is read here, on the server, so saved ideas can show product names and links.
+  return <PersonProfile id={id} products={getCatalogue()} />;
 }

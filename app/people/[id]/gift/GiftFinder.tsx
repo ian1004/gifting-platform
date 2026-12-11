@@ -8,6 +8,7 @@
 */
 import { useRef, useState } from "react";
 import { ProductCard } from "@/components/catalogue/ProductCard";
+import { SaveIdeaButton } from "@/components/catalogue/SaveIdeaButton";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PillChoice } from "@/components/ui/PillChoice";
@@ -216,6 +217,9 @@ function Finder({ person, lists, products }: { person: Person; lists: PeopleList
             {answer.picks.map(({ product, reason }) => (
               <ProductCard key={product.id} product={product}>
                 {reason && <p className="text-body">{reason}</p>}
+                <div className="pt-1">
+                  <SaveIdeaButton personId={person.id} productId={product.id} />
+                </div>
               </ProductCard>
             ))}
           </div>

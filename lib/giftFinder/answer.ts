@@ -9,6 +9,7 @@
     3. drop repeats and keep at most PICK_COUNT.
 */
 import type { Product } from "../catalogue/types";
+import { extractJson, isObject, tidyText } from "../ai/json";
 import { PICK_COUNT } from "./prompt";
 
 export type Pick = { product: Product; reason: string };
@@ -39,7 +40,7 @@ export function checkAnswer(reply: string, offered: Product[]): CheckedAnswer {
     if (!isObject(item) || typeof item.id !== "string") continue;
     const product = byId.get(item.id.trim());
     if (!product || picks.some((p) => p.product.id === product.id)) continue;
-    picks.push({ product, reason: cleanReason(item.reason) });
+    picks.push({ product, reason: tidyText(item.reason, MAX_REASON_LENGTH) });
     if (picks.length === PICK_COUNT) break;
   }
 
@@ -47,31 +48,4 @@ export function checkAnswer(reply: string, offered: Product[]): CheckedAnswer {
     return { ok: false, error: "None of the picks matched our products. Try asking Claude again." };
   }
   return { ok: true, picks, dropped: Math.min(raw.length, PICK_COUNT) - picks.length };
-}
-
-/** The first JSON object or list in the text, or undefined if there isn't one that parses. */
-function extractJson(text: string): unknown {
-  const start = text.search(/[{[]/);
-  if (start === -1) return undefined;
-  const closing = text[start] === "{" ? "}" : "]";
-  // Try the longest candidate first (up to the last closing bracket), then shorter ones,
-  // so text after the JSON (e.g. "Hope that helps!" or a closing ```) doesn't matter.
-  for (let end = text.lastIndexOf(closing); end > start; end = text.lastIndexOf(closing, end - 1)) {
-    try {
-      return JSON.parse(text.slice(start, end + 1));
-    } catch {
-      // not valid yet; try a shorter piece
-    }
-  }
-  return undefined;
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function cleanReason(reason: unknown): string {
-  if (typeof reason !== "string") return "";
-  const text = reason.replace(/\s+/g, " ").trim();
-  return text.length > MAX_REASON_LENGTH ? `${text.slice(0, MAX_REASON_LENGTH - 1).trimEnd()}…` : text;
 }

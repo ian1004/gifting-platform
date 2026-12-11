@@ -16,8 +16,8 @@ progress report: what exists, how it fits together, and what comes next, in orde
 | 0 | Project setup, design basics, data shapes | ✅ |
 | 1 | People, occasions, lists, home screen | ✅ |
 | 2 | Gift finder (catalogue + AI picks) | 🟡 works, with copy-and-paste instead of a live AI |
-| 3 | Birthday message writer (the Wish button) | ⬜ **next** |
-| 4 | Accounts and a database (save across devices) | ⬜ |
+| 3 | Birthday message writer (the Wish button) | 🟡 works, with copy-and-paste instead of a live AI |
+| 4 | Accounts and a database (save across devices) | ⬜ **next** |
 | 5 | Connect a real AI (replace copy-and-paste) | ⬜ |
 | 6 | Email reminders | ⬜ |
 | 7 | Real product catalogue and Amazon affiliate links | ⬜ (your friend can start any time) |
@@ -33,7 +33,7 @@ progress report: what exists, how it fits together, and what comes next, in orde
 - Design system: dark charcoal, one soft gold accent, Inter font, pill-shaped buttons, glowing cards.
   Building blocks in `components/ui/` (Button, Card, Input, Select, Textarea, PillChoice).
 - Data shapes for everything the app stores (`lib/types.ts`): people, occasions, lists, gift ideas, gift history.
-- Automated tests with Vitest (105 tests so far), plus pre-push checks: build, type check, lint, tests.
+- Automated tests with Vitest (119 tests so far), plus pre-push checks: build, type check, lint, tests.
 
 ### Phase 1: The calendar ✅ (6 Dec)
 
@@ -66,16 +66,23 @@ progress report: what exists, how it fits together, and what comes next, in orde
 **Why "temporary":** the copy-and-paste step stands in for a real AI call, so there are no API costs while
 building. Phase 5 replaces just that step. The prompt, the answer checking and the screens stay.
 
+### Phase 3: Message writer 🟡 (11 Dec)
+
+- **Message writer** (`/people/[id]/wish`, the Wish button):
+  1. Choose the occasion, a tone (Funny, Heartfelt, Short) and, optionally, something to mention.
+  2. Copy the prompt into Claude. It includes the relationship, interests, notes and any milestone
+     ("turning 31", "10th anniversary"), plus your last 3 messages to them so Claude doesn't repeat itself.
+  3. Paste the reply. Three options appear.
+  4. Pick one, edit it, then **Send on WhatsApp** (opens WhatsApp with the text; you choose the chat) or **Copy**.
+- **Names never reach Claude:** Claude writes `[NAME]` and the app puts the first name back in. The name is
+  also swapped out of notes and past messages before they go into the prompt.
+- **Messages sent:** tapping Send or Copy records the message (we can't see whether it was really sent).
+  The profile has a new **Messages sent** section.
+- Shared building blocks for both AI features: the prompt box (`components/ai/`) and JSON reading (`lib/ai/`).
+
 ---
 
 ## What's next
-
-### Phase 3: Birthday message writer ⬜ (next)
-
-The **Wish** button. Draft a message from the relationship and a tone (funny, heartfelt, short).
-- Same free copy-and-paste approach as the gift finder for now.
-- One-tap share to WhatsApp.
-- Remember what was sent before, so next year's message isn't the same.
 
 ### Phase 4: Accounts and a database ⬜
 
@@ -89,7 +96,8 @@ Today the data lives in one browser: clearing it, or switching phone or laptop, 
 ### Phase 5: Connect a real AI ⬜
 
 - **Decide first:** which AI provider, and a monthly spending limit.
-- Replace the copy-and-paste steps in the gift finder and message writer with a button.
+- Replace the copy-and-paste steps in the gift finder and message writer with a button. Only that step
+  changes: the prompts (`lib/giftFinder/prompt.ts`, `lib/messages/prompt.ts`) and answer checks stay.
 - The key goes in `.env.local` and the calls are made on the server, never in the browser.
 - Needed before reminders: the on-the-day email must come with a message already written.
 
@@ -128,7 +136,11 @@ Your friend can own this, and it can happen in parallel with the phases above.
 - Undoing **I bought this** doesn't bring back a saved idea that buying removed.
 - There's no way yet to save your **own** gift idea in words (e.g. "concert tickets"). The data shape
   supports it, but there's no screen for it.
-- A person's notes are sent to Claude in full when you use the gift finder.
+- A person's notes are sent to Claude in full when you use the gift finder (the message writer hides
+  their first name in notes, but not other names or details).
+- The "Saved" status on the Wish screen appears after Copy or Send, but WhatsApp may still be closed without
+  sending: the app can't tell.
+- `components/person/ComingSoon.tsx` is no longer used and can be deleted.
 
 ---
 
@@ -156,5 +168,7 @@ Secret Santa, shared wishlists, creator storefronts, group money pooling, native
 | `components/` | Reusable screen pieces: `ui/` basics, `person/`, `lists/`, `catalogue/`. |
 | `lib/` | The logic, with no screens: dates, occasions, lists, storage, gift ideas and history. Tests sit next to each file (`*.test.ts`). |
 | `lib/catalogue/` | Reads and checks the product spreadsheet, and builds product links. |
-| `lib/giftFinder/` | Builds the AI prompt (`prompt.ts`) and checks the AI's answer (`answer.ts`). |
+| `lib/giftFinder/` | Builds the gift prompt (`prompt.ts`) and checks the AI's answer (`answer.ts`). |
+| `lib/messages/` | The same for the message writer. |
+| `lib/ai/`, `components/ai/` | Shared by both AI features: reading JSON from replies, the prompt box. |
 | `catalogue/` | The product spreadsheet and its instructions. |

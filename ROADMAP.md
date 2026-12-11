@@ -17,7 +17,7 @@ progress report: what exists, how it fits together, and what comes next, in orde
 | 1 | People, occasions, lists, home screen | ✅ |
 | 2 | Gift finder (catalogue + AI picks) | 🟡 works, with copy-and-paste instead of a live AI |
 | 3 | Birthday message writer (the Wish button) | 🟡 works, with copy-and-paste instead of a live AI |
-| 4 | Accounts and a database (save across devices) | ⬜ **next** |
+| 4 | Accounts and a database (save across devices) | 🟡 **in progress** (Supabase set up) |
 | 5 | Connect a real AI (replace copy-and-paste) | ⬜ |
 | 6 | Email reminders | ⬜ |
 | 7 | Real product catalogue and Amazon affiliate links | ⬜ (can start any time) |
@@ -43,6 +43,8 @@ Update this table when you start something new, so neither of you builds the sam
   Building blocks in `components/ui/` (Button, Card, Input, Select, Textarea, PillChoice).
 - Data shapes for everything the app stores (`lib/types.ts`): people, occasions, lists, gift ideas, gift history.
 - Automated tests with Vitest (119 tests so far), plus pre-push checks: build, type check, lint, tests.
+- Git: every change goes through a branch and a pull request into `main`, reviewed by the other
+  developer (since 11 Dec, when Ed joined; see `CLAUDE.md`).
 
 ### Phase 1: The calendar ✅ (6 Dec)
 
@@ -93,11 +95,11 @@ building. Phase 5 replaces just that step. The prompt, the answer checking and t
 
 ## What's next
 
-### Phase 4: Accounts and a database ⬜
+### Phase 4: Accounts and a database 🟡 (in progress)
 
 Today the data lives in one browser: clearing it, or switching phone or laptop, loses everything.
-- **Decide first:** which database and which login service. Compare cost and how easy each is for a
-  beginner (per `CLAUDE.md`).
+- ✅ **Chosen:** Supabase for the database and login. Project created (London region) on 11 Dec; the app
+  connects with the two values in `.env.local` (see `.env.example`). Ed to be invited to the Supabase organization.
 - Sign up with an **email magic link** (no passwords).
 - Keep "try before signing up": what you added before signing up moves into your new account.
 - Needed before reminders, because a server can't email you about data that only exists in your browser.
@@ -133,8 +135,6 @@ This can happen in parallel with the phases above.
 - Privacy policy and UK GDPR basics. The app stores details about other people (friends' birthdays and
   notes), and notes are sent to an AI.
 - Hosting and a domain name.
-- Switch the Git workflow back to branches and pull requests (`CLAUDE.md` says to do this at launch,
-  or when a second developer joins).
 
 ---
 
@@ -156,8 +156,8 @@ This can happen in parallel with the phases above.
 
 | Decision | Needed by | Notes |
 | --- | --- | --- |
-| Database | Phase 4 | Free tier, simple for a beginner |
-| Login / auth | Phase 4 | Must support email magic links |
+| Database | ✅ Supabase | Postgres, free tier, London region |
+| Login / auth | ✅ Supabase | Email magic links built in |
 | AI provider | Phase 5 | Cost per request, monthly limit |
 | Email service | Phase 6 | Free tier, UK delivery |
 | Hosting | Phase 4–8 | Needs scheduled jobs for reminders |

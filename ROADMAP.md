@@ -140,7 +140,6 @@ Your friend can own this, and it can happen in parallel with the phases above.
   their first name in notes, but not other names or details).
 - The "Saved" status on the Wish screen appears after Copy or Send, but WhatsApp may still be closed without
   sending: the app can't tell.
-- `components/person/ComingSoon.tsx` is no longer used and can be deleted.
 
 ---
 

@@ -6,8 +6,9 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import type { Product } from "@/lib/catalogue/types";
 import { BirthdayFields } from "@/components/person/BirthdayFields";
+import { PersonNotFound } from "@/components/person/PersonNotFound";
 import { RelationshipPicker } from "@/components/person/RelationshipPicker";
-import { Button, ButtonLink } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
@@ -33,17 +34,7 @@ export function PersonProfile({ id, products }: { id: string; products: Product[
   if (data === null) return <div className="min-h-40" aria-busy="true" />;
 
   const person = data.people.find((p) => p.id === id);
-  if (!person) {
-    return (
-      <div className="flex flex-col items-start gap-5">
-        <h1 className="text-title font-semibold tracking-tight">Not found</h1>
-        <p className="text-muted">
-          This person isn&apos;t saved in this browser. They may have been deleted, or added on another device.
-        </p>
-        <ButtonLink href="/people">See everyone</ButtonLink>
-      </div>
-    );
-  }
+  if (!person) return <PersonNotFound />;
 
   // `key` makes React start the form fresh if we ever switch to a different person.
   return <ProfileForm key={person.id} person={person} data={data} products={products} />;

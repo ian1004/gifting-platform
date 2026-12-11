@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ComingSoon } from "@/components/person/ComingSoon";
+import { MessageWriter } from "./MessageWriter";
 
 export const metadata: Metadata = { title: "Wish" };
 
@@ -20,5 +20,5 @@ export default function WishPage({ params }: PageProps<"/people/[id]/wish">) {
 
 async function ForPerson({ params }: { params: PageProps<"/people/[id]/wish">["params"] }) {
   const { id } = await params;
-  return <ComingSoon personId={id} kind="wish" />;
+  return <MessageWriter personId={id} />;
 }

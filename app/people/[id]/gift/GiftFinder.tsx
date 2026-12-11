@@ -1,0 +1,201 @@
+"use client";
+/*
+  The gift finder screen. For now the "AI" step is done by hand (no paid AI calls):
+    1. choose budget, occasion and vibe;
+    2. copy the prompt we build and paste it into Claude;
+    3. paste Claude's reply back here; we check it and show up to 3 picks.
+  Later, steps 2–3 become one button that calls an AI for you. The prompt and the checking stay the same.
+*/
+import { useState } from "react";
+import { ProductCard } from "@/components/catalogue/ProductCard";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { PillChoice } from "@/components/ui/PillChoice";
+import { Textarea } from "@/components/ui/Textarea";
+import { PRICE_BAND_LABELS, PRICE_BANDS, VIBES, type PriceBand, type Product, type Vibe } from "@/lib/catalogue/types";
+import { checkAnswer, type CheckedAnswer } from "@/lib/giftFinder/answer";
+import { ageRangeFor, buildPrompt, PICK_COUNT, shortlist } from "@/lib/giftFinder/prompt";
+import { countdownText, toCalendarDate, upcomingForPerson } from "@/lib/occasions";
+import type { PeopleList, Person } from "@/lib/types";
+import { useAppData } from "@/lib/useAppData";
+
+const BUDGET_OPTIONS = PRICE_BANDS.map((b) => ({ value: b, label: PRICE_BAND_LABELS[b] }));
+const VIBE_OPTIONS = VIBES.map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }));
+
+export function GiftFinder({ personId, products }: { personId: string; products: Product[] }) {
+  const data = useAppData();
+  if (data === null) return <div className="min-h-40" aria-busy="true" />;
+
+  const person = data.people.find((p) => p.id === personId);
+  if (!person) {
+    return (
+      <div className="flex flex-col items-start gap-5">
+        <h1 className="text-title font-semibold tracking-tight">Not found</h1>
+        <p className="text-muted">
+          This person isn&apos;t saved in this browser. They may have been deleted, or added on another device.
+        </p>
+        <ButtonLink href="/people">See everyone</ButtonLink>
+      </div>
+    );
+  }
+  return <Finder key={person.id} person={person} lists={data.lists} products={products} />;
+}
+
+function Finder({ person, lists, products }: { person: Person; lists: PeopleList[]; products: Product[] }) {
+  const today = toCalendarDate(new Date());
+  const upcoming = upcomingForPerson(person, lists, today);
+  const ageRange = ageRangeFor(person, today);
+
+  const [budget, setBudget] = useState<PriceBand>("15-30");
+  const [vibe, setVibe] = useState<Vibe>("thoughtful");
+  const [occasionKey, setOccasionKey] = useState(upcoming[0].key);
+  const [reply, setReply] = useState("");
+  const [answer, setAnswer] = useState<CheckedAnswer | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const occasion = upcoming.find((u) => u.key === occasionKey) ?? upcoming[0];
+  const choices = { budget, vibe, occasionLabel: occasion.label };
+  const candidates = shortlist(products, person, ageRange, choices);
+  const prompt = buildPrompt(person, ageRange, choices, candidates);
+
+  // A new choice means a new prompt, so any reply pasted for the old one no longer applies.
+  function choose(change: () => void) {
+    change();
+    setReply("");
+    setAnswer(null);
+    setCopied(false);
+  }
+
+  async function copyPrompt() {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setCopied(true);
+    } catch {
+      // Some browsers block clipboard access; the prompt box is still there to select by hand.
+      setCopied(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col gap-10">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-title font-semibold tracking-tight break-words">A gift for {person.name}</h1>
+        <p className="text-muted">
+          {occasion.label} · {countdownText(occasion.daysUntil)}
+        </p>
+      </header>
+
+      <section className="flex flex-col gap-7" aria-labelledby="choose-heading">
+        <StepHeading id="choose-heading" n={1}>
+          Choose
+        </StepHeading>
+        <PillChoice
+          legend="Budget"
+          name="budget"
+          options={BUDGET_OPTIONS}
+          value={budget}
+          onChange={(v) => choose(() => setBudget(v))}
+        />
+        {upcoming.length > 1 && (
+          <PillChoice
+            legend="Occasion"
+            name="occasion"
+            options={upcoming.map((u) => ({ value: u.key, label: u.label }))}
+            value={occasionKey}
+            onChange={(v) => choose(() => setOccasionKey(v))}
+          />
+        )}
+        <PillChoice legend="Vibe" name="vibe" options={VIBE_OPTIONS} value={vibe} onChange={(v) => choose(() => setVibe(v))} />
+      </section>
+
+      {candidates.length < PICK_COUNT ? (
+        <Card variant="plain" className="flex flex-col gap-2">
+          <p className="font-semibold">Not enough gifts in this budget</p>
+          <p className="text-muted">
+            {candidates.length === 0 ? "None" : `Only ${candidates.length}`} of our products suit them at{" "}
+            {PRICE_BAND_LABELS[budget]}. Try another budget.
+          </p>
+        </Card>
+      ) : (
+        <>
+          <section className="flex flex-col gap-4" aria-labelledby="ask-heading">
+            <StepHeading id="ask-heading" n={2}>
+              Ask Claude
+            </StepHeading>
+            <p className="text-muted">
+              Copy this and paste it into a new chat at claude.ai. It describes {person.name} without their name, and lists{" "}
+              {candidates.length} of our gifts to choose from.
+            </p>
+            <pre className="max-h-48 overflow-auto rounded-card border border-line bg-surface p-4 font-mono text-small whitespace-pre-wrap text-muted">
+              {prompt}
+            </pre>
+            <div className="flex flex-wrap gap-3">
+              <Button onClick={copyPrompt}>{copied ? "Copied ✓" : "Copy prompt"}</Button>
+              <a
+                href="https://claude.ai/new"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center rounded-full border border-line px-5 py-3 font-semibold hover:border-muted"
+              >
+                Open Claude ↗
+              </a>
+            </div>
+          </section>
+
+          <section className="flex flex-col gap-4" aria-labelledby="paste-heading">
+            <StepHeading id="paste-heading" n={3}>
+              Paste the reply
+            </StepHeading>
+            <Textarea
+              label="Claude's reply"
+              hint="Paste the whole answer. We only show gifts from our own catalogue."
+              value={reply}
+              onChange={(e) => {
+                setReply(e.target.value);
+                setAnswer(null);
+              }}
+              error={answer && !answer.ok ? answer.error : undefined}
+            />
+            <Button
+              variant="secondary"
+              className="self-start"
+              disabled={reply.trim() === ""}
+              onClick={() => setAnswer(checkAnswer(reply, candidates))}
+            >
+              Show gift ideas
+            </Button>
+          </section>
+        </>
+      )}
+
+      {answer?.ok && (
+        <section className="flex flex-col gap-4" aria-labelledby="picks-heading" aria-live="polite">
+          <h2 id="picks-heading" className="text-heading font-semibold">
+            Ideas for {person.name}
+          </h2>
+          {answer.dropped > 0 && (
+            <p className="text-small text-muted">
+              {answer.dropped} suggestion{answer.dropped === 1 ? " wasn't" : "s weren't"} from our catalogue, so we left{" "}
+              {answer.dropped === 1 ? "it" : "them"} out.
+            </p>
+          )}
+          <div className="flex flex-col gap-4">
+            {answer.picks.map(({ product, reason }) => (
+              <ProductCard key={product.id} product={product}>
+                {reason && <p className="text-body">{reason}</p>}
+              </ProductCard>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
+
+function StepHeading({ id, n, children }: { id: string; n: number; children: React.ReactNode }) {
+  return (
+    <h2 id={id} className="font-mono text-small uppercase tracking-widest text-muted">
+      <span className="text-accent">{n}</span> · {children}
+    </h2>
+  );
+}

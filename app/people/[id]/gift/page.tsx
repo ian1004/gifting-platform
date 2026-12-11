@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ComingSoon } from "@/components/person/ComingSoon";
+import { getCatalogue } from "@/lib/catalogue/catalogue";
+import { GiftFinder } from "./GiftFinder";
 
 export const metadata: Metadata = { title: "Gift" };
 
@@ -18,7 +19,8 @@ export default function GiftPage({ params }: PageProps<"/people/[id]/gift">) {
   );
 }
 
+// Runs on the server, so it can read the catalogue from disk and hand it to the screen.
 async function ForPerson({ params }: { params: PageProps<"/people/[id]/gift">["params"] }) {
   const { id } = await params;
-  return <ComingSoon personId={id} kind="gift" />;
+  return <GiftFinder personId={id} products={getCatalogue()} />;
 }

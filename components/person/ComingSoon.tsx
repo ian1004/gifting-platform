@@ -1,15 +1,10 @@
 "use client";
-/* Placeholder for the Wish and Gift screens until they're built (gift finder: Phase 2, messages: Phase 3). */
+/* Placeholder for the Wish screen until the message writer is built (Phase 3). */
 import { ButtonLink } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useAppData } from "@/lib/useAppData";
 
 const COPY = {
-  gift: {
-    heading: (name: string) => `A gift for ${name}`,
-    body: "Soon you'll get three gift ideas picked for them, based on their interests, your budget and the occasion.",
-    phase: "Gift finder · coming in Phase 2",
-  },
   wish: {
     heading: (name: string) => `A message for ${name}`,
     body: "Soon you'll get a personal message written for them, in the tone you choose, ready to send on WhatsApp.",
@@ -17,7 +12,7 @@ const COPY = {
   },
 };
 
-export function ComingSoon({ personId, kind }: { personId: string; kind: "gift" | "wish" }) {
+export function ComingSoon({ personId, kind }: { personId: string; kind: "wish" }) {
   const data = useAppData();
   if (data === null) return <div className="min-h-40" aria-busy="true" />;
 

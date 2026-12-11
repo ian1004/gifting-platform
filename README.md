@@ -5,6 +5,7 @@ time to buy a gift, get AI help choosing one from a curated catalogue, and get a
 message to send on the day.
 
 Project scope, product decisions and working rules live in [`CLAUDE.md`](./CLAUDE.md).
+What's built so far and what comes next: [`ROADMAP.md`](./ROADMAP.md).
 
 ## Tech stack
 
@@ -49,6 +50,7 @@ npm run dev
 - **Your data is saved in your own browser.** The app starts empty on each computer and in each
   browser; add a few people to try it. (Accounts and syncing across devices come later.)
 - **Useful pages:** `/` home · `/people` everyone · `/people/new` quick-add · `/lists` lists ·
+  `/people/<id>/gift` gift finder · `/catalogue` products (temporary) ·
   `/styleguide` the design building blocks (temporary).
 - **Port 3001** is used on purpose (3000 is taken by another project). Change it in the `dev` and
   `start` scripts in `package.json` if needed.

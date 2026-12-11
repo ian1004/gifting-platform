@@ -73,17 +73,26 @@ Christmas-themed. One screen, one job. Generous whitespace, large clear typograp
 (e.g. dark theme with a single accent), subtle motion. Mobile-first layouts.
 
 ## Git workflow (always follow)
-- While building solo, work directly on `main` (decided Dec 2026). No feature branches or pull requests.
-- Before starting work: `git checkout main`, `git pull`.
-- Small, detailed commits with clear messages (what changed and why). Before every push, run
-  `npm run build` (first: it also generates the page types), `npx tsc --noEmit`, `npm run lint` and
-  `npm test`, and only push if they all pass.
-- Push to `main` after every finished feature or fix.
-- Switch back to branches + pull requests (`feature/short-name`, `fix/short-name`) once a second
-  developer joins or the app is live.
+Two developers now share this repo, so `main` is the shared, always-working version. Nobody commits
+to `main` directly: every change goes through a branch and a pull request (decided Dec 2026).
+
+1. **Start:** `git checkout main`, `git pull`, then `git checkout -b feature/short-name`
+   (or `fix/short-name`, `chore/short-name` for docs/tooling). One feature or fix per branch.
+2. **Work:** small, detailed commits with clear messages (what changed and why).
+3. **Before every push**, run `npm run build` (first: it also generates the page types),
+   `npx tsc --noEmit`, `npm run lint` and `npm test`, and only push if they all pass.
+4. **Open a pull request** into `main` (`gh pr create`): what changed, why, and how it was tested.
+   Update `ROADMAP.md` in the same pull request if the change finishes or starts something.
+5. **Review:** the other developer looks it over. Merge on GitHub once they approve. Claude never
+   merges a pull request unless the person it's working with explicitly asks.
+6. **After merging:** `git checkout main`, `git pull`. GitHub's "Delete branch" button after a merge
+   is fine (the work is safe in `main`).
+- If `main` changed while you were working: `git pull origin main` on your branch (a merge, not a
+  rebase, so no force-push is ever needed). Fix any conflicts, re-run the checks, push.
 - Never run destructive commands (`git push --force`, `git reset --hard`, deleting branches or files)
   without explaining the risk and getting the OK of whoever you're working with first.
 - Secrets (API keys etc.) go in `.env.local`, which must stay in `.gitignore`. Never commit secrets.
+  The repo is public on GitHub, so anything committed can be seen by anyone.
 
 ## Parked ideas (not in scope)
 Secret Santa, shared wishlists, creator storefronts, group money pooling, native app, live Amazon API.

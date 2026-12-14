@@ -6,7 +6,7 @@
   It uses the browser's own <dialog>, which keeps the keyboard and screen readers inside the pop-up
   and closes on Escape. Closing early keeps whatever the answers were before.
 */
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/Textarea";
 import { MAX_EXTRA_LENGTH, optionsFor, QUESTIONS, type Question, type QuizAnswers } from "@/lib/giftFinder/quiz";
@@ -31,8 +31,11 @@ export function GiftQuiz({ name, ageRange, initial, onDone, onClose }: Props) {
 
   const question: Question | undefined = QUESTIONS[step]; // undefined on the last screen
 
-  useEffect(() => {
-    if (!dialogRef.current?.open) dialogRef.current?.showModal();
+  // Next.js hides pages rather than removing them, so close the pop-up whenever this page is left.
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog?.open) dialog?.showModal();
+    return () => dialog?.close();
   }, []);
 
   // On each new screen, move focus to its question so screen readers read it out.

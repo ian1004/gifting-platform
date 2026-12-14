@@ -123,15 +123,55 @@ export function optionsFor(question: Question, ageRange: AgeRange | undefined): 
   return young ? question.options.filter((o) => !o.adultsOnly) : question.options;
 }
 
-/** Interest groups the person's profile already covers, e.g. "coffee" → Coffee & tea. */
-function knownGroups(person: Person) {
-  const known = new Set(person.interests.map((i) => i.toLowerCase()));
-  return INTEREST_GROUPS.filter((g) => known.has(g.label.toLowerCase()) || g.tags.some((t) => known.has(t)));
+/** The quiz interest a profile interest belongs to, e.g. "coffee" → Coffee & tea. */
+function groupOf(interest: string) {
+  const text = interest.toLowerCase();
+  return INTEREST_GROUPS.find((g) => g.label.toLowerCase() === text || g.tags.some((t) => t === text));
 }
 
-/** Where the quiz starts: interests we already know are ticked, everything else is blank. */
+/** Quiz interests the person's profile already covers. */
+function knownGroups(person: Person) {
+  const known = person.interests.map(groupOf);
+  return INTEREST_GROUPS.filter((g) => known.includes(g));
+}
+
+/** The catalogue tags for each interest chosen in the quiz, e.g. Coffee & tea → ["coffee", "tea"]. */
+export function interestTagGroups(answers: QuizAnswers): (readonly InterestTag[])[] {
+  return INTEREST_GROUPS.filter((g) => answers.interests.includes(g.value)).map((g) => g.tags);
+}
+
+/** Marks the line of a person's notes that the quiz wrote, so the next run can find and replace it. */
+const QUIZ_NOTE = "Gift quiz: ";
+
+/** Splits a person's notes into what they wrote themselves and what the quiz saved. */
+export function splitNotes(notes: string): { own: string; extra: string } {
+  const lines = notes.split("\n");
+  return {
+    own: lines.filter((l) => !l.startsWith(QUIZ_NOTE)).join("\n").trim(),
+    extra: lines.find((l) => l.startsWith(QUIZ_NOTE))?.slice(QUIZ_NOTE.length).trim() ?? "",
+  };
+}
+
+/**
+ * Interests from the profile to mention alongside the quiz answers. The quiz answers are newer, so
+ * anything belonging to an interest that's on the quiz but wasn't ticked is left out.
+ */
+export function otherInterests(person: Person, answers: QuizAnswers): string[] {
+  return person.interests.filter((interest) => {
+    const group = groupOf(interest);
+    if (!group) return true; // not on the quiz, e.g. "crime novels"
+    if (answers.interests.length === 0) return true; // the question was skipped
+    return answers.interests.includes(group.value) && interest !== group.label;
+  });
+}
+
+/** Where the quiz starts: filled in with what we already know, everything else blank. */
 export function startingAnswers(person: Person): QuizAnswers {
-  return { ...NO_ANSWERS, interests: knownGroups(person).slice(0, QUESTIONS[0].max).map((g) => g.value) };
+  return {
+    ...NO_ANSWERS,
+    interests: knownGroups(person).slice(0, QUESTIONS[0].max).map((g) => g.value),
+    extra: splitNotes(person.notes).extra,
+  };
 }
 
 /** The answers in words for the prompt, one line per answered question. */
@@ -143,26 +183,27 @@ export function answerLines(answers: QuizAnswers): string[] {
 }
 
 /**
- * Profile changes for "Remember for next time": adds interests the profile doesn't already cover, and
- * adds the extra details to the notes. `previousExtra` is what an earlier run of the quiz saved, so
- * changing your answers replaces it rather than adding a second copy.
+ * Profile changes for "Remember for next time". The latest answers REPLACE what the quiz saved before,
+ * so old answers never pile up. Interests and notes the user typed themselves are never removed.
  * `notesFull` means the extra details didn't fit. They're left out whole rather than cut short.
  */
 export function rememberAnswers(
   person: Person,
   answers: QuizAnswers,
-  previousExtra = "",
 ): { changes: Pick<Person, "interests" | "notes">; notesFull: boolean } {
-  const known = knownGroups(person);
-  const interests = INTEREST_GROUPS.filter((g) => answers.interests.includes(g.value) && !known.includes(g)).reduce(
-    (list, g) => addInterest(list, g.label),
-    person.interests,
-  );
+  let interests = person.interests;
+  // Skipping the interests question changes nothing.
+  if (answers.interests.length > 0) {
+    const chosen = INTEREST_GROUPS.filter((g) => answers.interests.includes(g.value));
+    // The quiz saves interests by their label, e.g. "Coffee & tea", so that's how we spot old ones.
+    const typed = interests.filter((i) => !INTEREST_GROUPS.some((g) => g.label === i));
+    const covered = typed.map(groupOf);
+    interests = chosen.filter((g) => !covered.includes(g)).reduce((list, g) => addInterest(list, g.label), typed);
+  }
 
+  const { own } = splitNotes(person.notes);
   const extra = answers.extra.trim();
-  const lines = person.notes.split("\n");
-  const kept = (previousExtra ? lines.filter((l) => l !== previousExtra) : lines).join("\n").trim();
-  const notes = extra === "" || kept.includes(extra) ? kept : [kept, extra].filter(Boolean).join("\n");
+  const notes = extra === "" ? own : [own, QUIZ_NOTE + extra].filter(Boolean).join("\n");
   const notesFull = notes.length > MAX_NOTES_LENGTH;
-  return { changes: { interests, notes: notesFull ? person.notes : notes }, notesFull };
+  return { changes: { interests, notes: notesFull ? own : notes }, notesFull };
 }

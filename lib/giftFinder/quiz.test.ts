@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { VIBES } from "../catalogue/types";
 import type { Person } from "../types";
-import { answerLines, NO_ANSWERS, optionsFor, QUESTIONS, rememberAnswers, startingAnswers } from "./quiz";
+import { answerLines, NO_ANSWERS, optionsFor, otherInterests, QUESTIONS, rememberAnswers, startingAnswers } from "./quiz";
 
 const person: Person = {
   id: "p1",
@@ -47,23 +47,36 @@ describe("answerLines", () => {
   });
 });
 
+describe("otherInterests", () => {
+  it("drops profile interests the latest answers leave out", () => {
+    const busy = { ...person, interests: ["crime novels", "running", "Coffee & tea", "Pets"] };
+    expect(otherInterests(busy, { ...NO_ANSWERS, interests: ["fitness"] })).toEqual(["crime novels", "running"]);
+    expect(otherInterests(busy, NO_ANSWERS)).toEqual(busy.interests); // skipped, so use everything we know
+  });
+});
+
 describe("rememberAnswers", () => {
-  it("adds only new interests, and puts the extra details on their own line in the notes", () => {
+  it("adds only new interests, and marks the extra details in the notes", () => {
     const result = rememberAnswers(person, { ...NO_ANSWERS, interests: ["coffee", "pets"], extra: " Loves dogs " });
     expect(result).toEqual({
-      changes: { interests: ["Coffee", "crime novels", "Pets"], notes: "Lives in Leeds\nLoves dogs" },
+      changes: { interests: ["Coffee", "crime novels", "Pets"], notes: "Lives in Leeds\nGift quiz: Loves dogs" },
       notesFull: false,
     });
   });
 
-  it("replaces what the quiz saved last time instead of repeating it", () => {
-    const saved = { ...person, notes: "Lives in Leeds\nLoves dogs" };
-    const notes = (extra: string) => rememberAnswers(saved, { ...NO_ANSWERS, extra }, "Loves dogs").changes.notes;
-    expect(notes("Loves dogs")).toBe("Lives in Leeds\nLoves dogs");
-    expect(notes("Loves cats")).toBe("Lives in Leeds\nLoves cats");
+  it("replaces the last run's answers, keeps what the user typed, and fills in the next quiz", () => {
+    const run = (p: Person, interests: string[], extra: string) => ({
+      ...p,
+      ...rememberAnswers(p, { ...NO_ANSWERS, interests, extra }).changes,
+    });
+    const third = run(run(run(person, ["pets"], "Loves dogs"), ["gaming"], "Has a PS5"), ["fashion"], "Likes hats");
+    expect(third.interests).toEqual(["Coffee", "crime novels", "Fashion"]);
+    expect(third.notes).toBe("Lives in Leeds\nGift quiz: Likes hats");
+    expect(startingAnswers(third).extra).toBe("Likes hats");
+    expect(run(third, [], "").notes).toBe("Lives in Leeds");
   });
 
-  it("leaves the notes alone when the details don't fit", () => {
+  it("leaves the details out when they don't fit", () => {
     const full = { ...person, notes: "x".repeat(995) };
     const result = rememberAnswers(full, { ...NO_ANSWERS, extra: "Loves dogs" });
     expect(result.notesFull).toBe(true);

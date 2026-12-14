@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { getCatalogue } from "../catalogue/catalogue";
 import { PRICE_BANDS } from "../catalogue/types";
-import { buildPrompt, shortlist, type FinderChoices } from "../giftFinder/prompt";
+import { matchProducts } from "../giftFinder/match";
+import { buildPrompt, offeredProducts, shortlist, type FinderChoices } from "../giftFinder/prompt";
 import { MAX_EXTRA_LENGTH } from "../giftFinder/quiz";
 import type { Person } from "../types";
 import { claudeLink } from "./claudeLink";
@@ -44,7 +45,8 @@ describe("claudeLink", () => {
         occasion: { kind: "calendar", occasion: "eid-al-fitr" },
         occasionLabel: "Eid al-Fitr",
       };
-      const prompt = buildPrompt(person, undefined, choices, shortlist(getCatalogue(), person, undefined, choices));
+      const matches = matchProducts(shortlist(getCatalogue(), person, undefined, choices), choices.answers);
+      const prompt = buildPrompt(person, undefined, choices, offeredProducts(person, choices.answers, matches));
       expect(claudeLink(prompt).filled).toBe(true);
     }
   });

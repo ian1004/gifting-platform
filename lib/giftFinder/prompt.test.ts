@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getCatalogue } from "../catalogue/catalogue";
 import type { Product } from "../catalogue/types";
 import type { Person } from "../types";
-import { ageRangeFor, buildPrompt, shortlist, type FinderChoices } from "./prompt";
+import { ageRangeFor, buildPrompt, offeredProducts, shortlist, type FinderChoices } from "./prompt";
 import { NO_ANSWERS } from "./quiz";
 
 const today = { year: 2026, month: 12, day: 11 };
@@ -42,6 +42,8 @@ const eid: FinderChoices = {
   occasion: { kind: "calendar", occasion: "eid-al-adha" },
   occasionLabel: "Eid al-Adha",
 };
+
+const none = { best: [], others: [] };
 
 describe("ageRangeFor", () => {
   it("works out the range from the birth year, counting whether the birthday has passed", () => {
@@ -98,12 +100,15 @@ describe("shortlist", () => {
 });
 
 describe("buildPrompt", () => {
-  const prompt = buildPrompt(person(), "30s", choices, [product({ id: "pour-over-kit", name: "Pour-over kit" })]);
+  const prompt = buildPrompt(person(), "30s", choices, {
+    best: [product({ id: "pour-over-kit", name: "Pour-over kit" })],
+    others: [],
+  });
 
   it("describes the person, occasion, budget and vibe, and lists the products by ID", () => {
     expect(prompt).toContain("Relationship to me: Friend");
     expect(prompt).toContain("Age range: 30s");
-    expect(prompt).toContain("Interests: climbing, coffee");
+    expect(prompt).toContain("Other interests: climbing, coffee");
     expect(prompt).toContain("Notes: Wants to get into climbing");
     expect(prompt).toContain("The occasion: Birthday");
     expect(prompt).toContain("My budget: £15–£30");
@@ -117,21 +122,39 @@ describe("buildPrompt", () => {
   });
 
   it("explains the customs for festivals that have them, and only those", () => {
-    expect(buildPrompt(person(), "30s", eid, [])).toContain("(Eidi)");
+    expect(buildPrompt(person(), "30s", eid, none)).toContain("(Eidi)");
     expect(prompt).not.toContain("Customs for this occasion");
   });
 
-  it("includes the extra details once, even after they've been saved to the notes", () => {
-    const withExtra = { ...choices, answers: { ...NO_ANSWERS, extra: "Loves dogs" } };
-    expect(buildPrompt(person(), "30s", withExtra, [])).toContain("- Also: Loves dogs");
-    const saved = buildPrompt(person({ notes: "Lives in Leeds\nLoves dogs" }), "30s", withExtra, []);
-    expect(saved.split("Loves dogs")).toHaveLength(2);
+  it("uses the latest quiz answers instead of ones saved earlier", () => {
+    const saved = person({ interests: ["Pets", "climbing"], notes: "Lives in Leeds\nGift quiz: Loves dogs" });
+    const answers = { ...NO_ANSWERS, interests: ["gaming"], extra: "Has a PS5" };
+    const text = buildPrompt(saved, "30s", { ...choices, answers }, none);
+    expect(text).toContain("Most into: Gaming & tech");
+    expect(text).toContain("In my own words: Has a PS5");
+    expect(text).toContain("Other interests: climbing");
+    expect(text).toContain("Notes: Lives in Leeds");
+    expect(text).not.toMatch(/Pets|Loves dogs/);
   });
 
-  it("says when details are missing", () => {
-    const sparse = buildPrompt(person({ interests: [], notes: "  " }), undefined, choices, []);
+  it("asks for 3 only when 3 products match", () => {
+    const products = ["a", "b", "c"].map((id) => product({ id }));
+    expect(buildPrompt(person(), "30s", choices, { best: products, others: [] })).toContain("Choose exactly 3");
+    expect(buildPrompt(person(), "30s", choices, { best: products.slice(1), others: [] })).toContain("Choose up to 3");
+  });
+
+  it("leaves out details that are missing", () => {
+    const sparse = buildPrompt(person({ interests: [], notes: "  " }), undefined, choices, none);
     expect(sparse).toContain("Age range: not known");
-    expect(sparse).toContain("Interests: none given");
-    expect(sparse).toContain("Notes: none");
+    expect(sparse).not.toMatch(/Other interests|Notes:|own words:/);
+  });
+});
+
+describe("offeredProducts", () => {
+  it("offers products that don't match only when there are own words they might suit", () => {
+    const matches = { best: [product({ id: "a" })], others: [product({ id: "b" })] };
+    const blank = person({ interests: [], notes: "" });
+    expect(offeredProducts(blank, NO_ANSWERS, matches).others).toEqual([]);
+    expect(offeredProducts(blank, { ...NO_ANSWERS, extra: "Loves dogs" }, matches).others).toHaveLength(1);
   });
 });

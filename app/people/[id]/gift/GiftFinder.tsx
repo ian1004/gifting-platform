@@ -6,6 +6,7 @@
     3. paste Claude's reply back here; we check it and show up to 3 picks.
   Later, steps 2–3 become one button that calls an AI for you. The prompt and the checking stay the same.
 */
+import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { PromptBox } from "@/components/ai/PromptBox";
 import { StepHeading } from "@/components/ai/StepHeading";
@@ -19,7 +20,8 @@ import { Textarea } from "@/components/ui/Textarea";
 import { PRICE_BAND_LABELS, PRICE_BANDS, type PriceBand, type Product } from "@/lib/catalogue/types";
 import { checkAnswer, type CheckedAnswer } from "@/lib/giftFinder/answer";
 import { boughtProductIds, findProductRecord, recordProductPurchase, removeRecord } from "@/lib/giftRecords";
-import { ageRangeFor, buildPrompt, PICK_COUNT, shortlist } from "@/lib/giftFinder/prompt";
+import { matchProducts } from "@/lib/giftFinder/match";
+import { ageRangeFor, buildPrompt, offeredProducts, PICK_COUNT, shortlist } from "@/lib/giftFinder/prompt";
 import { answerLines, rememberAnswers, startingAnswers, type QuizAnswers } from "@/lib/giftFinder/quiz";
 import { countdownText, toCalendarDate, upcomingForPerson, type CalendarDate } from "@/lib/occasions";
 import { updatePerson } from "@/lib/people";
@@ -31,13 +33,16 @@ const BUDGET_OPTIONS = PRICE_BANDS.map((b) => ({ value: b, label: PRICE_BAND_LAB
 
 export function GiftFinder({ personId, products }: { personId: string; products: Product[] }) {
   const data = useAppData();
+  const { bfcacheId } = useRouter();
   if (data === null) return <div className="min-h-40" aria-busy="true" />;
 
   const person = data.people.find((p) => p.id === personId);
   if (!person) return <PersonNotFound />;
   return (
     <Finder
-      key={person.id}
+      // Next.js keeps recent pages in memory. bfcacheId changes each time a link is followed here, so the
+      // quiz opens again on every visit, while the browser's Back button still returns to where you were.
+      key={`${person.id}-${bfcacheId}`}
       person={person}
       lists={data.lists}
       products={products}
@@ -62,8 +67,6 @@ function Finder({ person, lists, products, bought }: FinderProps) {
   const [budget, setBudget] = useState<PriceBand>("15-30");
   const [answers, setAnswers] = useState<QuizAnswers>(() => startingAnswers(person));
   const [quizOpen, setQuizOpen] = useState(true);
-  // The extra details last saved to their notes, so changing them replaces the old ones.
-  const [savedExtra, setSavedExtra] = useState("");
   const [savedMessage, setSavedMessage] = useState("");
   const [occasionKey, setOccasionKey] = useState(upcoming[0].key);
   const [reply, setReply] = useState("");
@@ -74,8 +77,15 @@ function Finder({ person, lists, products, bought }: FinderProps) {
 
   const occasion = upcoming.find((u) => u.key === occasionKey) ?? upcoming[0];
   const choices = { budget, answers, occasion: occasion.occasion, occasionLabel: occasion.label };
-  const candidates = shortlist(products, person, ageRange, choices, [...seen, ...bought]);
-  const prompt = buildPrompt(person, ageRange, choices, candidates);
+  // Every gift that suits the person at a budget, split into ones that match the answers and the rest.
+  const matchesAt = (band: PriceBand) =>
+    matchProducts(shortlist(products, person, ageRange, { ...choices, budget: band }, [...seen, ...bought]), answers);
+  const offered = offeredProducts(person, answers, matchesAt(budget));
+  const prompt = buildPrompt(person, ageRange, choices, offered);
+  const matchCount = offered.best.length;
+  const betterBudgets = PRICE_BANDS.map((band) => ({ band, count: matchesAt(band).best.length })).filter(
+    ({ band, count }) => band !== budget && count > matchCount,
+  );
 
   const summary = [...answerLines(answers).map((line) => line.slice(2)), ...(answers.extra ? [`Also: ${answers.extra}`] : [])];
 
@@ -97,9 +107,8 @@ function Finder({ person, lists, products, bought }: FinderProps) {
     setQuizOpen(false);
     setSavedMessage("");
     if (!remember) return;
-    const { changes, notesFull } = rememberAnswers(person, next, savedExtra);
+    const { changes, notesFull } = rememberAnswers(person, next);
     updateAppData((d) => updatePerson(d, person.id, changes));
-    if (!notesFull) setSavedExtra(next.extra);
     setSavedMessage(
       notesFull
         ? "Their profile notes are full, so your extra details are only used for this search."
@@ -161,6 +170,26 @@ function Finder({ person, lists, products, bought }: FinderProps) {
           value={budget}
           onChange={(v) => choose(() => setBudget(v))}
         />
+        {matchCount < PICK_COUNT && seen.length === 0 && betterBudgets.length > 0 && (
+          <div className="flex flex-col gap-3">
+            <p className="text-small text-muted">
+              {matchCount === 0 ? "No gifts" : `Only ${matchCount} ${matchCount === 1 ? "gift" : "gifts"}`} at{" "}
+              {PRICE_BAND_LABELS[budget]} {matchCount === 1 ? "matches" : "match"} your answers. There are more at:
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {betterBudgets.map(({ band, count }) => (
+                <Button
+                  key={band}
+                  variant="secondary"
+                  className="px-4 py-2 text-small"
+                  onClick={() => choose(() => setBudget(band))}
+                >
+                  {PRICE_BAND_LABELS[band]} ({count})
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
         {upcoming.length > 1 && (
           <PillChoice
             legend="Occasion"
@@ -172,13 +201,13 @@ function Finder({ person, lists, products, bought }: FinderProps) {
         )}
       </section>
 
-      {candidates.length < PICK_COUNT ? (
+      {matchCount === 0 ? (
         <Card variant="plain" className="flex flex-col items-start gap-2">
           {seen.length > 0 ? (
             <>
               <p className="font-semibold">You&apos;ve seen every idea that fits</p>
               <p className="text-muted">
-                There aren&apos;t enough new gifts left at {PRICE_BAND_LABELS[budget]}. Try another budget, or start
+                There are no more matching gifts at {PRICE_BAND_LABELS[budget]}. Try another budget, or start
                 over.
               </p>
               <Button variant="secondary" className="mt-2" onClick={() => choose(() => {})}>
@@ -187,10 +216,10 @@ function Finder({ person, lists, products, bought }: FinderProps) {
             </>
           ) : (
             <>
-              <p className="font-semibold">Not enough gifts in this budget</p>
+              <p className="font-semibold">Nothing matches in this budget</p>
               <p className="text-muted">
-                {candidates.length === 0 ? "None" : `Only ${candidates.length}`} of our products suit them at{" "}
-                {PRICE_BAND_LABELS[budget]}. Try another budget.
+                None of our gifts at {PRICE_BAND_LABELS[budget]} match your answers. Try another budget, or change your
+                answers.
               </p>
             </>
           )}
@@ -203,7 +232,7 @@ function Finder({ person, lists, products, bought }: FinderProps) {
             </StepHeading>
             <p className="text-muted">
               Open this in Claude, press send, then copy the reply. It describes {person.name} without their name, and lists{" "}
-              {candidates.length} of our gifts to choose from
+              the {matchCount} {matchCount === 1 ? "gift that matches" : "gifts that match"} your answers
               {seen.length > 0 && ` (leaving out the ${seen.length} you've already seen)`}.
             </p>
             <PromptBox prompt={prompt} prefill />
@@ -227,7 +256,7 @@ function Finder({ person, lists, products, bought }: FinderProps) {
               variant="secondary"
               className="self-start"
               disabled={reply.trim() === ""}
-              onClick={() => setAnswer(checkAnswer(reply, candidates))}
+              onClick={() => setAnswer(checkAnswer(reply, [...offered.best, ...offered.others]))}
             >
               Show gift ideas
             </Button>

@@ -4,7 +4,7 @@
   "use client" because it reacts to typing and clicks, which happens in the browser.
 */
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { BirthdayFields } from "@/components/person/BirthdayFields";
 import { RelationshipPicker } from "@/components/person/RelationshipPicker";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -26,6 +26,20 @@ export function QuickAddForm() {
   const [added, setAdded] = useState<Person | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
 
+  // Next.js keeps this page in memory after you leave it. Once someone has been added, clear it on the
+  // way out so the next visit starts with an empty form. A half-filled form is kept.
+  const addedRef = useRef(false);
+  useLayoutEffect(
+    () => () => {
+      if (!addedRef.current) return;
+      addedRef.current = false;
+      setValues(EMPTY);
+      setErrors({});
+      setAdded(null);
+    },
+    [],
+  );
+
   // Updates one field, and clears that field's error as soon as the user changes it.
   function set(field: keyof QuickAddValues, value: string) {
     setValues((v) => ({ ...v, [field]: value }));
@@ -42,12 +56,14 @@ export function QuickAddForm() {
     const person = createPerson(result.person);
     updateAppData((d) => addPerson(d, person));
     setAdded(person);
+    addedRef.current = true;
   }
 
   function addAnother() {
     setValues(EMPTY);
     setErrors({});
     setAdded(null);
+    addedRef.current = false;
     // Wait for the form to reappear, then put the cursor in the name field.
     requestAnimationFrame(() => nameRef.current?.focus());
   }
@@ -68,11 +84,14 @@ export function QuickAddForm() {
             Add interests and notes →
           </Link>
         </Card>
+        <ButtonLink href={`/people/${added.id}/gift`}>Find them a gift</ButtonLink>
         <div className="grid grid-cols-2 gap-3">
           <ButtonLink href="/people" variant="secondary">
             Done
           </ButtonLink>
-          <Button onClick={addAnother}>Add another</Button>
+          <Button variant="secondary" onClick={addAnother}>
+            Add another
+          </Button>
         </div>
         {data && (
           <p className="text-center text-small text-muted">

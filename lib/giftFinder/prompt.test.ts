@@ -3,6 +3,7 @@ import { getCatalogue } from "../catalogue/catalogue";
 import type { Product } from "../catalogue/types";
 import type { Person } from "../types";
 import { ageRangeFor, buildPrompt, shortlist, type FinderChoices } from "./prompt";
+import { NO_ANSWERS } from "./quiz";
 
 const today = { year: 2026, month: 12, day: 11 };
 
@@ -35,7 +36,12 @@ function product(changes: Partial<Product>): Product {
   };
 }
 
-const choices: FinderChoices = { budget: "15-30", vibe: "fun", occasionLabel: "Birthday" };
+const choices: FinderChoices = { budget: "15-30", answers: { ...NO_ANSWERS, vibe: ["fun"] }, occasion: { kind: "birthday" }, occasionLabel: "Birthday" };
+const eid: FinderChoices = {
+  ...choices,
+  occasion: { kind: "calendar", occasion: "eid-al-adha" },
+  occasionLabel: "Eid al-Adha",
+};
 
 describe("ageRangeFor", () => {
   it("works out the range from the birth year, counting whether the birthday has passed", () => {
@@ -74,6 +80,18 @@ describe("shortlist", () => {
     ]);
   });
 
+  it("never offers alcohol for Eid, but still does for other occasions", () => {
+    const withGin = [product({ id: "gin", interests: ["drinks", "home"] }), product({ id: "ok" })];
+    expect(shortlist(withGin, person(), "30s", eid).map((p) => p.id)).toEqual(["ok"]);
+    expect(shortlist(withGin, person(), "30s", choices).map((p) => p.id)).toEqual(["gin", "ok"]);
+  });
+
+  it("leaves out alcohol when the user says to avoid it", () => {
+    const withGin = [product({ id: "gin", interests: ["drinks"] }), product({ id: "ok" })];
+    const noAlcohol = { ...choices, answers: { ...NO_ANSWERS, avoid: ["alcohol"] } };
+    expect(shortlist(withGin, person(), "30s", noAlcohol).map((p) => p.id)).toEqual(["ok"]);
+  });
+
   it("finds enough products in the real catalogue for a typical request", () => {
     expect(shortlist(getCatalogue(), person(), "30s", choices).length).toBeGreaterThanOrEqual(3);
   });
@@ -89,13 +107,25 @@ describe("buildPrompt", () => {
     expect(prompt).toContain("Notes: Wants to get into climbing");
     expect(prompt).toContain("The occasion: Birthday");
     expect(prompt).toContain("My budget: £15–£30");
-    expect(prompt).toContain("The vibe I want: fun");
+    expect(prompt).toContain("The vibe I want: Something fun");
     expect(prompt).toContain("- pour-over-kit | Pour-over kit | interests: coffee | vibe: fun");
     expect(prompt).toContain('{"picks":[{"id":"product-id","reason":"one short reason"}]}');
   });
 
   it("leaves out the person's name", () => {
     expect(prompt).not.toContain("Priya");
+  });
+
+  it("explains the customs for festivals that have them, and only those", () => {
+    expect(buildPrompt(person(), "30s", eid, [])).toContain("(Eidi)");
+    expect(prompt).not.toContain("Customs for this occasion");
+  });
+
+  it("includes the extra details once, even after they've been saved to the notes", () => {
+    const withExtra = { ...choices, answers: { ...NO_ANSWERS, extra: "Loves dogs" } };
+    expect(buildPrompt(person(), "30s", withExtra, [])).toContain("- Also: Loves dogs");
+    const saved = buildPrompt(person({ notes: "Lives in Leeds\nLoves dogs" }), "30s", withExtra, []);
+    expect(saved.split("Loves dogs")).toHaveLength(2);
   });
 
   it("says when details are missing", () => {

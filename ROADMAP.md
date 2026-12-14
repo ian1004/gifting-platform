@@ -65,9 +65,13 @@ Update this table when you start something new, so neither of you builds the sam
   a clear message. Prices are shown only as bands (Under £15, £15–£30, £30–£60, £60+).
 - **Affiliate switch:** one setting in `lib/config.ts`, currently off.
 - **Gift finder** (`/people/[id]/gift`):
-  1. Choose budget, occasion and vibe.
+  1. A pop-up quiz asks five quick multiple-choice questions about the person (all can be skipped), then
+     for anything else in your own words. It can save the answers to their profile. Then choose budget and
+     occasion. The questions are in `lib/giftFinder/quiz.ts`.
   2. The app builds a prompt from the person's profile (without their name) and a shortlist of suitable
-     catalogue products. You copy it into Claude.
+     catalogue products. **Ask Claude** opens a Claude chat with it already typed in (or copy it yourself).
+     For Eid and Diwali it explains the gifting customs, and alcohol is never offered for Eid
+     (or when you say to avoid it).
   3. You paste Claude's reply back. The app keeps only products from the shortlist (anything invented
      is dropped) and shows 3 picks, each with a one-line reason.
   4. **Show different ones** (new prompt without the gifts already shown), **Save idea**, and

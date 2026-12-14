@@ -1,8 +1,8 @@
 "use client";
 /*
   The gift finder screen. For now the "AI" step is done by hand (no paid AI calls):
-    1. choose budget, occasion and vibe;
-    2. copy the prompt we build and paste it into Claude;
+    1. answer a quick quiz about the person (a pop-up), then choose budget and occasion;
+    2. open Claude with the prompt we build already typed in, and press send;
     3. paste Claude's reply back here; we check it and show up to 3 picks.
   Later, steps 2–3 become one button that calls an AI for you. The prompt and the checking stay the same.
 */
@@ -16,16 +16,18 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PillChoice } from "@/components/ui/PillChoice";
 import { Textarea } from "@/components/ui/Textarea";
-import { PRICE_BAND_LABELS, PRICE_BANDS, VIBES, type PriceBand, type Product, type Vibe } from "@/lib/catalogue/types";
+import { PRICE_BAND_LABELS, PRICE_BANDS, type PriceBand, type Product } from "@/lib/catalogue/types";
 import { checkAnswer, type CheckedAnswer } from "@/lib/giftFinder/answer";
 import { boughtProductIds, findProductRecord, recordProductPurchase, removeRecord } from "@/lib/giftRecords";
 import { ageRangeFor, buildPrompt, PICK_COUNT, shortlist } from "@/lib/giftFinder/prompt";
+import { answerLines, rememberAnswers, startingAnswers, type QuizAnswers } from "@/lib/giftFinder/quiz";
 import { countdownText, toCalendarDate, upcomingForPerson, type CalendarDate } from "@/lib/occasions";
+import { updatePerson } from "@/lib/people";
 import type { OccasionRef, PeopleList, Person } from "@/lib/types";
 import { updateAppData, useAppData } from "@/lib/useAppData";
+import { GiftQuiz } from "./GiftQuiz";
 
 const BUDGET_OPTIONS = PRICE_BANDS.map((b) => ({ value: b, label: PRICE_BAND_LABELS[b] }));
-const VIBE_OPTIONS = VIBES.map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) }));
 
 export function GiftFinder({ personId, products }: { personId: string; products: Product[] }) {
   const data = useAppData();
@@ -58,7 +60,11 @@ function Finder({ person, lists, products, bought }: FinderProps) {
   const ageRange = ageRangeFor(person, today);
 
   const [budget, setBudget] = useState<PriceBand>("15-30");
-  const [vibe, setVibe] = useState<Vibe>("thoughtful");
+  const [answers, setAnswers] = useState<QuizAnswers>(() => startingAnswers(person));
+  const [quizOpen, setQuizOpen] = useState(true);
+  // The extra details last saved to their notes, so changing them replaces the old ones.
+  const [savedExtra, setSavedExtra] = useState("");
+  const [savedMessage, setSavedMessage] = useState("");
   const [occasionKey, setOccasionKey] = useState(upcoming[0].key);
   const [reply, setReply] = useState("");
   const [answer, setAnswer] = useState<CheckedAnswer | null>(null);
@@ -67,9 +73,11 @@ function Finder({ person, lists, products, bought }: FinderProps) {
   const askRef = useRef<HTMLElement>(null);
 
   const occasion = upcoming.find((u) => u.key === occasionKey) ?? upcoming[0];
-  const choices = { budget, vibe, occasionLabel: occasion.label };
+  const choices = { budget, answers, occasion: occasion.occasion, occasionLabel: occasion.label };
   const candidates = shortlist(products, person, ageRange, choices, [...seen, ...bought]);
   const prompt = buildPrompt(person, ageRange, choices, candidates);
+
+  const summary = [...answerLines(answers).map((line) => line.slice(2)), ...(answers.extra ? [`Also: ${answers.extra}`] : [])];
 
   // A new prompt means any reply pasted for the old one no longer applies.
   function resetReply() {
@@ -84,6 +92,21 @@ function Finder({ person, lists, products, bought }: FinderProps) {
     resetReply();
   }
 
+  function finishQuiz(next: QuizAnswers, remember: boolean) {
+    choose(() => setAnswers(next));
+    setQuizOpen(false);
+    setSavedMessage("");
+    if (!remember) return;
+    const { changes, notesFull } = rememberAnswers(person, next, savedExtra);
+    updateAppData((d) => updatePerson(d, person.id, changes));
+    if (!notesFull) setSavedExtra(next.extra);
+    setSavedMessage(
+      notesFull
+        ? "Their profile notes are full, so your extra details are only used for this search."
+        : "Saved to their profile.",
+    );
+  }
+
   function showDifferent() {
     if (!answer?.ok) return;
     setSeen((s) => [...s, ...answer.picks.map((p) => p.product.id)]);
@@ -94,6 +117,15 @@ function Finder({ person, lists, products, bought }: FinderProps) {
 
   return (
     <div className="flex flex-col gap-10">
+      {quizOpen && (
+        <GiftQuiz
+          name={person.name}
+          ageRange={ageRange}
+          initial={answers}
+          onDone={finishQuiz}
+          onClose={() => setQuizOpen(false)}
+        />
+      )}
       <header className="flex flex-col gap-2">
         <h1 className="text-title font-semibold tracking-tight break-words">A gift for {person.name}</h1>
         <p className="text-muted">
@@ -105,6 +137,23 @@ function Finder({ person, lists, products, bought }: FinderProps) {
         <StepHeading id="choose-heading" n={1}>
           Choose
         </StepHeading>
+        <div className="flex flex-col items-start gap-3 rounded-card border border-line bg-surface p-4">
+          {summary.length > 0 ? (
+            <ul className="flex flex-col gap-1 text-small break-words text-muted">
+              {summary.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-muted">A few quick questions about {person.name} will get you better ideas.</p>
+          )}
+          <Button variant="secondary" className="px-4 py-2 text-small" onClick={() => setQuizOpen(true)}>
+            {summary.length > 0 ? "Change answers" : "Answer the questions"}
+          </Button>
+          <p role="status" className="text-small text-muted empty:hidden">
+            {savedMessage}
+          </p>
+        </div>
         <PillChoice
           legend="Budget"
           name="budget"
@@ -121,7 +170,6 @@ function Finder({ person, lists, products, bought }: FinderProps) {
             onChange={(v) => choose(() => setOccasionKey(v))}
           />
         )}
-        <PillChoice legend="Vibe" name="vibe" options={VIBE_OPTIONS} value={vibe} onChange={(v) => choose(() => setVibe(v))} />
       </section>
 
       {candidates.length < PICK_COUNT ? (
@@ -130,7 +178,7 @@ function Finder({ person, lists, products, bought }: FinderProps) {
             <>
               <p className="font-semibold">You&apos;ve seen every idea that fits</p>
               <p className="text-muted">
-                There aren&apos;t enough new gifts left at {PRICE_BAND_LABELS[budget]}. Try another budget or vibe, or start
+                There aren&apos;t enough new gifts left at {PRICE_BAND_LABELS[budget]}. Try another budget, or start
                 over.
               </p>
               <Button variant="secondary" className="mt-2" onClick={() => choose(() => {})}>
@@ -154,11 +202,11 @@ function Finder({ person, lists, products, bought }: FinderProps) {
               Ask Claude
             </StepHeading>
             <p className="text-muted">
-              Copy this and paste it into a new chat at claude.ai. It describes {person.name} without their name, and lists{" "}
+              Open this in Claude, press send, then copy the reply. It describes {person.name} without their name, and lists{" "}
               {candidates.length} of our gifts to choose from
               {seen.length > 0 && ` (leaving out the ${seen.length} you've already seen)`}.
             </p>
-            <PromptBox prompt={prompt} />
+            <PromptBox prompt={prompt} prefill />
           </section>
 
           <section className="flex flex-col gap-4" aria-labelledby="paste-heading">

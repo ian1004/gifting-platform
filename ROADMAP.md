@@ -60,7 +60,7 @@ Update this table when you start something new, so neither of you builds the sam
 
 ### Phase 2: Gift finder 🟡 (6–11 Dec)
 
-- **Catalogue:** 50 *placeholder* products in a spreadsheet, `catalogue/products.csv` (see
+- **Catalogue:** 110 *placeholder* products in a spreadsheet, `catalogue/products.csv` (see
   `catalogue/README.md`). The app checks every row when it builds, and any mistake stops the build with
   a clear message. Prices are shown only as bands (Under £15, £15–£30, £30–£60, £60+).
 - **Affiliate switch:** one setting in `lib/config.ts`, currently off.
@@ -128,7 +128,7 @@ Today the data lives in one browser: clearing it, or switching phone or laptop, 
 ### Phase 7: Real catalogue and affiliate links ⬜
 
 This can happen in parallel with the phases above.
-- Replace the 50 placeholder products with real ones in the same spreadsheet. The build checks them.
+- Replace the 110 placeholder products with real ones (how many real ones to launch with is still to be agreed) in the same spreadsheet. The build checks them.
 - Real product images, with permission to use them.
 - Join Amazon Associates, then switch the affiliate tag on in `lib/config.ts`.
 - No live Amazon product API at launch: it needs an approved account with recent sales.

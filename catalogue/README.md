@@ -12,7 +12,8 @@ picks from this list, and the app checks every pick against it.
    `Row 14 (gin-tasting-set), vibe: "fancy" isn't allowed. Use practical, fun, thoughtful, treat.`
 5. Commit and push.
 
-The app reads the CSV directly; there's no conversion step.
+The app reads the CSV directly; there's no conversion step. If the app is running, stop it
+(`Ctrl + C`) and run `npm run dev` again to see your changes.
 
 ## Columns
 
@@ -48,7 +49,7 @@ travel, wellbeing. (To add a tag, it must also be added to `INTEREST_TAGS` in
 - **Prices:** only bands, never exact prices (Amazon doesn't allow showing out-of-date prices).
 - **Affiliate links:** don't add tags to `url`. The tag is added automatically, in one place
   (`lib/config.ts`), once we join Amazon Associates.
-- **Placeholders:** the current 50 products are made up (`placeholder = yes`) and link to
+- **Placeholders:** the current 110 products are made up (`placeholder = yes`) and link to
   `example.com`. Replace them with real products over time.
 - **Quotes and commas:** if a name contains a comma, the spreadsheet wraps it in quotes
   automatically (e.g. `"1,000-piece jigsaw puzzle"`). That's fine.

@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { matchProducts } from "../giftFinder/match";
+import { NO_ANSWERS, QUESTIONS } from "../giftFinder/quiz";
 import { getCatalogue, getProduct, isCatalogueProduct } from "./catalogue";
 import { parseCsv } from "./csv";
 import { productLink } from "./links";
@@ -68,14 +70,27 @@ describe("parseCatalogue", () => {
 describe("the real catalogue (catalogue/products.csv)", () => {
   const products = getCatalogue();
 
-  it("has no mistakes and 50 products", () => {
-    expect(products).toHaveLength(50);
+  it("has no mistakes and 110 products", () => {
+    expect(products).toHaveLength(110);
   });
 
   it("is spread across every price band, vibe and interest", () => {
     for (const band of PRICE_BANDS) expect(products.filter((p) => p.priceBand === band).length).toBeGreaterThanOrEqual(10);
     for (const vibe of VIBES) expect(products.filter((p) => p.vibe.includes(vibe)).length).toBeGreaterThanOrEqual(10);
     for (const tag of INTEREST_TAGS) expect(products.some((p) => p.interests.includes(tag)), tag).toBe(true);
+  });
+
+  // If this fails after editing the spreadsheet, that interest and budget needs more products.
+  it("has 3 gifts for every quiz interest at every budget, for an adult friend", () => {
+    const forFriend = products.filter((p) => p.suitableFor.includes("friend") && p.ageRange.includes("20s"));
+    const gaps = QUESTIONS[0].options.flatMap((interest) =>
+      PRICE_BANDS.flatMap((band) => {
+        const inBand = forFriend.filter((p) => p.priceBand === band);
+        const count = matchProducts(inBand, { ...NO_ANSWERS, interests: [interest.value] }).best.length;
+        return count < 3 ? [`${interest.label}, ${band}: only ${count}`] : [];
+      }),
+    );
+    expect(gaps).toEqual([]);
   });
 
   it("has something for children and teens", () => {
